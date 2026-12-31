@@ -11,10 +11,10 @@ const rms = (x, a, b) => {
   return Math.sqrt(s / ((b - a) * SR));
 };
 
-test('são sete ondas, com ids e cores únicos', () => {
-  assert.equal(MUSICAS.length, 7);
-  assert.equal(new Set(MUSICAS.map((m) => m.id)).size, 7);
-  assert.equal(new Set(MUSICAS.map((m) => m.fundo)).size, 7);
+test('são duas marés de sete ondas, com ids, cores e cenas únicos', () => {
+  assert.equal(MUSICAS.length, 14);
+  assert.equal(MUSICAS.filter((m) => m.mare === 2).length, 7);
+  for (const campo of ['id', 'nome', 'fundo', 'visual']) assert.equal(new Set(MUSICAS.map((m) => m[campo])).size, 14, campo);
 });
 
 // ONDA=id limita a uma faixa, para rodar várias em paralelo.

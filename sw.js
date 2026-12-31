@@ -1,9 +1,9 @@
 // Rede primeiro, cache como reserva: quem já abriu o site consegue virar o ano mesmo se a internet cair.
-const CACHE = 'virada-1';
+const CACHE = 'virada-2';
 const BASE = [
   './', 'css/estilo.css', 'manifest.webmanifest', 'icones/icone.svg',
-  'js/app.js', 'js/calcadao.js', 'js/classicos.js', 'js/guardar.js', 'js/musicas.js', 'js/palco.js', 'js/sua.js', 'js/tempo.js', 'js/tocadores.js',
-  'js/som/achar-drop.js', 'js/som/compor.js', 'js/som/mesa.js', 'js/som/operario.js',
+  'js/app.js', 'js/calcadao.js', 'js/cenas.js', 'js/classicos.js', 'js/guardar.js', 'js/musicas.js', 'js/palco.js', 'js/sua.js', 'js/tempo.js', 'js/tocadores.js',
+  'js/som/achar-drop.js', 'js/som/baterias.js', 'js/som/compor.js', 'js/som/mesa.js', 'js/som/operario.js', 'js/som/segunda-mare.js',
 ];
 
 self.addEventListener('install', (e) => {

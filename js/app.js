@@ -1,16 +1,20 @@
 import { FUSOS, HoraCerta, falta, fusoPorId, relogio, virada } from './tempo.js';
 import { MUSICAS, dropDe, musicaPorId } from './musicas.js';
-import { CLASSICOS } from './classicos.js';
+import { CLASSICOS, GRUPOS } from './classicos.js';
 import { AVISO_ANUNCIO, Som, TocadorAudio, TocadorYouTube } from './tocadores.js';
 import { CORES, MAR, faixas, prepararTela } from './calcadao.js';
 import { Palco, escreverDigitos, tintaSobre } from './palco.js';
+import { contexto, desenharAntes, desenharFesta, desenharFogos, solta } from './cenas.js';
 import { abrirArquivo, minutos, montarSua } from './sua.js';
 import { arquivoGuardado, lembrado, lembrar } from './guardar.js';
 
 const $ = (id) => document.getElementById(id);
 const ENSAIO = 20; // segundos
 const RESERVA = 'sete-ondas';
-const LARGURAS = { 'sete-ondas': 104, 'folha-de-louro': 78, lentilha: 122, 'rosa-no-mar': 92, roma: 150, 'doze-uvas': 112, 'roupa-branca': 84 };
+const LARGURAS = {
+  'sete-ondas': 104, 'folha-de-louro': 78, lentilha: 122, 'rosa-no-mar': 92, roma: 150, 'doze-uvas': 112, 'roupa-branca': 84,
+  'fita-do-bonfim': 80, 'tres-pulinhos': 86, champanhe: 100, 'nota-no-sapato': 74, 'mala-na-porta': 82, 'sal-grosso': 112, 'pe-direito': 104,
+};
 
 const hora = new HoraCerta();
 const som = new Som();
@@ -22,9 +26,10 @@ const estado = { fuso: fusoPorId('brasilia'), escolha: { tipo: 'onda', id: 'sete
 function detalhes(e = estado.escolha) {
   if (e.tipo === 'onda') {
     const m = musicaPorId(e.id);
-    return { nome: m.nome, drop: dropDe(m), fundo: m.fundo };
+    return { nome: m.nome, drop: dropDe(m), fundo: m.fundo, visual: m.visual, bpm: m.bpm };
   }
-  return { nome: e.nome, drop: e.drop, fundo: e.fundo ?? '#FFC91F' };
+  const c = CLASSICOS.find((x) => x.video === e.video);
+  return { nome: e.nome, drop: e.drop, fundo: e.fundo ?? '#FFC91F', visual: c?.visual ?? 'confete', bpm: e.bpm ?? c?.bpm ?? 126 };
 }
 
 function lerEndereco() {
@@ -111,7 +116,7 @@ function radio(valor, aoEscolher) {
 
 MUSICAS.forEach((m, k) => {
   const li = criar('li', 'onda');
-  const largura = [240, 310, 270, 350, 220, 290, 330][k];
+  const largura = [240, 310, 270, 350, 220, 290, 330][k % 7];
   li.style.cssText = `--of:${m.fundo};--ot:${m.tinta};--largura:${LARGURAS[m.id]}%;--comprimento:${largura}px;--desvio:${-k * 67}px`;
   const label = criar('label');
   label.append(
@@ -124,11 +129,13 @@ MUSICAS.forEach((m, k) => {
   ouvir.type = 'button';
   ouvir.setAttribute('aria-label', `Ouvir o drop de ${m.nome}`);
   ouvir.onclick = () => previa(m, ouvir);
-  li.append(label, ouvir);
-  $('lista-ondas').append(li);
+  const linha = criar('div', 'onda-linha');
+  linha.append(label, ouvir);
+  li.append(linha);
+  $(`mare-${m.mare ?? 1}`).append(li);
 });
 
-CLASSICOS.forEach((c) => {
+function linhaDoClassico(c) {
   const li = criar('li', 'classico');
   const label = criar('label');
   const hora1 = criar('span', 'hora');
@@ -139,19 +146,35 @@ CLASSICOS.forEach((c) => {
   b.setAttribute('aria-label', `Ensaiar com ${c.nome}`);
   b.onclick = () => { escolher(doClassico(c)); entrar(true); };
   li.append(label, b);
-  $('lista-classicos').append(li);
-});
-if (!CLASSICOS.length) document.querySelector('.classicos').hidden = true;
+  return li;
+}
+
+for (const [id, nome] of Object.entries(GRUPOS)) {
+  const deste = CLASSICOS.filter((c) => c.grupo === id);
+  const grupo = criar('details', 'grupo');
+  // Fechar um grupo comprido não pode jogar a pessoa para o fim da página.
+  grupo.ontoggle = () => { if (!grupo.open && grupo.getBoundingClientRect().top < 0) grupo.scrollIntoView({ behavior: 'instant' }); };
+  const titulo = criar('summary');
+  titulo.append(criar('span', 'grupo-nome', nome), criar('span', '', `${deste.length} músicas`));
+  const ul = criar('ul');
+  ul.append(...deste.map(linhaDoClassico));
+  grupo.append(titulo, ul);
+  $('lista-classicos').append(grupo);
+}
 
 // ---------- Prévia ----------
 
 let tocando = null;
+const telinha = criar('canvas');
+telinha.setAttribute('aria-hidden', 'true');
+
 function calar() {
   if (!tocando) return;
   clearTimeout(tocando.fim);
   tocando.tocador?.parar();
   tocando.botao.textContent = 'Ouvir';
-  tocando.botao.disabled = false;
+  tocando.linha.classList.remove('tocando');
+  telinha.remove();
   tocando = null;
 }
 
@@ -160,7 +183,7 @@ async function previa(musica, botao) {
   calar();
   sua.parar();
   if (mesmo) return;
-  const minha = { botao };
+  const minha = { botao, musica, linha: botao.closest('.onda') };
   tocando = minha;
   escolher({ tipo: 'onda', id: musica.id });
   botao.textContent = 'Afinando…';
@@ -170,11 +193,37 @@ async function previa(musica, botao) {
     if (tocando !== minha) return;
     minha.tocador = t;
     botao.textContent = 'Parar';
+    minha.linha.classList.add('tocando');
+    minha.linha.append(telinha);
     t.agendar(performance.now() + 6000);
     minha.fim = setTimeout(calar, 6000 + 16000);
   } catch {
     if (tocando === minha) calar();
     recado('Não deu para preparar esta música. Recarregue a página e tente de novo.');
+  }
+}
+
+/** A cena da música no próprio lugar dela na lista, no compasso da prévia. */
+function pintarPrevia() {
+  const { tocador, musica } = tocando;
+  const agora = performance.now();
+  const r = (tocador.localDrop - agora) / 1000;
+  const batida = (-r * musica.bpm) / 60;
+  const { g, w, h } = prepararTela(telinha);
+  const c = contexto({
+    g, w, h, r, t: agora / 1000, cor: musica.fundo, forca: 1, abre: solta(-r / 0.5),
+    b: calmo.matches ? batida * 0.12 : batida,
+    pulso: calmo.matches ? 0 : Math.exp(-(((batida % 1) + 1) % 1) * 3.2),
+    grave: calmo.matches ? 0 : som.nivel().grave,
+    calma: calmo.matches ? 0.15 : 1,
+  });
+  if (r > 0) {
+    g.fillStyle = musica.fundo;
+    g.fillRect(0, 0, w, h);
+    desenharAntes(c, musica.visual);
+  } else {
+    desenharFesta(c, musica.visual);
+    desenharFogos(c);
   }
 }
 
@@ -191,7 +240,7 @@ async function entrar(ensaio) {
   const d = detalhes(e);
   const v = virada(hora.agora(), estado.fuso.utc);
   ensaio ||= v.passou;
-  palco.abrir({ nome: d.nome, fundo: d.fundo, alvo: v.alvo, ano: v.ano, utc: estado.fuso.utc, lugar: estado.fuso.nome, ensaio: ensaio ? (v.passou ? 10 : ENSAIO) : 0 });
+  palco.abrir({ nome: d.nome, fundo: d.fundo, visual: d.visual, bpm: d.bpm, alvo: v.alvo, ano: v.ano, utc: estado.fuso.utc, lugar: estado.fuso.nome, ensaio: ensaio ? (v.passou ? 10 : ENSAIO) : 0 });
   const cena = palco.cena;
   const valendo = () => palco.aberto && palco.cena === cena;
   palco.avisar(e.tipo === 'youtube' ? 'Carregando o vídeo…' : 'Afinando a música…');
@@ -324,6 +373,7 @@ function quadro() {
       $('titulo').textContent = v.passou ? 'Feliz ano novo!' : f.dias ? `Faltam ${f.dias} dias e` : 'O drop bate à meia\u2060-\u2060noite em ponto';
       document.title = v.passou ? `Feliz ${v.ano}! Drop da Virada` : `${texto} para ${v.ano} | Drop da Virada`;
     }
+    if (tocando?.tocador) pintarPrevia();
     if (calcadaoVisivel) {
       const { g, w, h } = prepararTela(mar);
       const n = som.nivel();
@@ -345,6 +395,7 @@ estado.fuso = fusoPorId(lembrado('fuso') ?? 'brasilia');
 if (!lerEndereco() && salvo && (salvo.tipo !== 'onda' || musicaPorId(salvo.id))) estado.escolha = salvo;
 $('fuso').value = estado.fuso.id;
 vestir();
+for (const [i, grupo] of [...document.querySelectorAll('.grupo')].entries()) grupo.open = document.querySelector('.grupo input:checked') ? !!grupo.querySelector('input:checked') : i === 0;
 quadro();
 acertar();
 setInterval(() => { if (!palco.aberto && (hora.dormiu() || hora.margem === null)) acertar(); }, 20e3);

@@ -257,7 +257,7 @@ export class Mesa {
   }
 
   /** Grave mono. tipo: 'sub', 'serra', 'reese' (serras brigando) ou 'boca' (filtro que abre e fecha). */
-  grave(t, dur, midi, { vel = 0.5, tipo = 'serra', corte = 500, abre = 1400, fecha = 0.09, q = 1.2, desliza = 0, sub = 0.6, sujeira = 1.5, bombeia = 1, lfo = 0 } = {}) {
+  grave(t, dur, midi, { vel = 0.5, tipo = 'serra', corte = 500, abre = 1400, fecha = 0.09, q = 1.2, desliza = 0, sub = 0.6, sujeira = 1.5, bombeia = 1, lfo = 0, cai = 0 } = {}) {
     const { sr, L, R, duck } = this;
     const i0 = Math.round(t * sr);
     const r = 0.03;
@@ -291,11 +291,169 @@ export class Mesa {
       ps += f0;
       let y = v2 * 0.55 + Math.sin(TAU * ps) * (tipo === 'sub' ? 1 : sub);
       y = Math.tanh(y * sujeira) * norma;
-      const e = Math.min(1, s / 0.004) * (s > dur ? Math.max(0, 1 - (s - dur) / r) : 1);
+      const e = Math.min(1, s / 0.004) * (s > dur ? Math.max(0, 1 - (s - dur) / r) : 1) * (cai ? Math.exp(-s / cai) : 1);
       const j = i0 + i;
       y *= e * vel * (1 - bombeia * (1 - duck[j >> 6]));
       L[j] += y;
       R[j] += y;
+    }
+  }
+
+  /** Naipe de metais: serras com ataque de sopro e uma leve subida de afinação. */
+  metais(t, dur, notas, { vel = 0.4, ...resto } = {}) {
+    this.serras(t, dur, notas, { vozes: 3, desafina: 0.08, corte: 1500, abre: 5200, fecha: 0.2, a: 0.014, d: 0.16, s: 0.72, r: 0.06, q: 1, manda: 0.28, bombeia: 0.3, desliza: 0.7, ...resto, vel });
+  }
+
+  /** Sino de 808 afinado, a cara do phonk: duas quadradas brigando numa quinta torta. */
+  sino(t, dur, midi, { vel = 0.3, pan = 0, manda = 0.18, sujeira = 2.4, bombeia = 0.3, longo = 0.2 } = {}) {
+    const { sr, L, R, S, duck } = this;
+    const i0 = Math.round(t * sr);
+    const n = Math.min(this.n - i0, Math.floor((dur + 0.12) * sr));
+    const d1 = hz(midi) / sr;
+    const d2 = d1 * 1.4826;
+    const g = Math.tan(Math.PI * Math.min(0.4, (hz(midi) * 2.6) / sr));
+    const k = 1 / 0.8;
+    const a1 = 1 / (1 + g * (g + k));
+    const norma = 1 / Math.tanh(sujeira);
+    let p1 = 0; let p2 = 0.3; let z1 = 0; let z2 = 0;
+    const quad = (p, d) => { const q = p + 0.5; return (serra(p, d) - serra(q >= 1 ? q - 1 : q, d)) * 0.5; };
+    for (let i = 0; i < n; i++) {
+      const s = i / sr;
+      p1 += d1; if (p1 >= 1) p1 -= 1;
+      p2 += d2; if (p2 >= 1) p2 -= 1;
+      const x = quad(p1, d1) + quad(p2, d2) * 0.7;
+      const v3 = x - z2; const v1 = a1 * z1 + a1 * g * v3; const v2 = z2 + g * v1;
+      z1 = 2 * v1 - z1; z2 = 2 * v2 - z2;
+      let e = 0.45 * Math.exp(-s / 0.02) + 0.55 * Math.exp(-s / longo);
+      if (i < 30) e *= i / 30;
+      if (s > dur) e *= Math.max(0, 1 - (s - dur) / 0.12);
+      const j = i0 + i;
+      const y = Math.tanh((v1 * k + v2 * 0.25) * sujeira * e) * norma * vel * (1 - bombeia * (1 - duck[j >> 6]));
+      L[j] += y * (1 - pan);
+      R[j] += y * (1 + pan);
+      S[j] += y * manda;
+    }
+  }
+
+  /** Triângulo do forró: abafado ou solto. */
+  triangulo(t, { solto = false, vel = 0.09, pan = 0.35 } = {}) {
+    const { sr, L, R, S } = this;
+    const i0 = Math.round(t * sr);
+    const cai = solto ? 0.13 : 0.018;
+    const n = Math.min(this.n - i0, Math.floor(cai * 6 * sr));
+    for (let i = 0; i < n; i++) {
+      const s = i / sr;
+      const v = (Math.sin(TAU * 4150 * s) + 0.7 * Math.sin(TAU * 6730 * s) + 0.45 * Math.sin(TAU * 9480 * s)) * Math.exp(-s / cai) * vel * Math.min(1, i / 12);
+      L[i0 + i] += v * (1 - pan);
+      R[i0 + i] += v * (1 + pan);
+      S[i0 + i] += v * 0.12;
+    }
+  }
+
+  /** Apito de mestre de bateria: dois tons e a bolinha tremendo. */
+  apito(t, dur = 0.3, { vel = 0.1, pan = -0.2 } = {}) {
+    const { sr, L, R, S, ruido } = this;
+    const i0 = Math.round(t * sr);
+    const n = Math.min(this.n - i0, Math.floor(dur * sr));
+    let ph = 0;
+    for (let i = 0; i < n; i++) {
+      const s = i / sr;
+      ph += (2480 + 90 * Math.sin(TAU * 34 * s)) / sr;
+      const treme = 0.62 + 0.38 * Math.sin(TAU * 34 * s + 1);
+      const e = Math.min(1, s / 0.012) * Math.min(1, (dur - s) / 0.03) * treme * vel;
+      const v = (Math.sin(TAU * ph) + 0.5 * Math.sin(TAU * ph * 1.063) + ruido[(i * 5) & 131071] * 0.12) * e;
+      L[i0 + i] += v * (1 - pan);
+      R[i0 + i] += v * (1 + pan);
+      S[i0 + i] += v * 0.4;
+    }
+  }
+
+  /** Coro gritando uma vogal: vozes desafinadas passando por três formantes que se movem. */
+  coro(t, dur, midi, { vel = 0.2, de = [560, 1650, 2500], para = [420, 2050, 2700], vozes = 7, sobe = 3, manda = 0.4, bombeia = 0.2 } = {}) {
+    const { sr, L, R, S, ruido, duck } = this;
+    const i0 = Math.round(t * sr);
+    const n = Math.min(this.n - i0, Math.floor((dur + 0.1) * sr));
+    const osc = Array.from({ length: vozes }, (_, v) => ({
+      ph: this.rnd(), dt: hz(midi + (v % 3 === 2 ? 12 : 0) + (this.rnd() - 0.5) * 0.7) / sr, atraso: this.rnd() * 0.02, pan: (v / (vozes - 1)) * 1.2 - 0.6, treme: 4.5 + this.rnd() * 2,
+    }));
+    const forma = [1, 0.7, 0.4];
+    const zl = new Float64Array(6); const zr = new Float64Array(6);
+    const g = [0, 0, 0]; const a1 = [0, 0, 0];
+    const k = 1 / 7;
+    for (let i = 0; i < n; i++) {
+      const s = i / sr;
+      if (i % PASSO === 0) {
+        const p = Math.min(1, s / dur);
+        for (let f = 0; f < 3; f++) {
+          g[f] = Math.tan((Math.PI * (de[f] + (para[f] - de[f]) * p)) / sr);
+          a1[f] = 1 / (1 + g[f] * (g[f] + k));
+        }
+      }
+      let xl = ruido[(i * 3) & 131071] * 0.1;
+      let xr = ruido[(i * 3 + 999) & 131071] * 0.1;
+      for (const o of osc) {
+        const inc = o.dt * 2 ** ((-sobe * Math.exp(-s / 0.045) + 0.12 * Math.sin(TAU * o.treme * s)) / 12);
+        o.ph += inc; if (o.ph >= 1) o.ph -= 1;
+        if (s < o.atraso) continue;
+        const v = serra(o.ph, inc);
+        xl += v * (0.5 - o.pan * 0.5);
+        xr += v * (0.5 + o.pan * 0.5);
+      }
+      let yl = 0; let yr = 0;
+      for (let f = 0; f < 3; f++) {
+        let v3 = xl - zl[f * 2 + 1]; let v1 = a1[f] * zl[f * 2] + a1[f] * g[f] * v3; let v2 = zl[f * 2 + 1] + g[f] * v1;
+        zl[f * 2] = 2 * v1 - zl[f * 2]; zl[f * 2 + 1] = 2 * v2 - zl[f * 2 + 1];
+        yl += v1 * k * forma[f];
+        v3 = xr - zr[f * 2 + 1]; v1 = a1[f] * zr[f * 2] + a1[f] * g[f] * v3; v2 = zr[f * 2 + 1] + g[f] * v1;
+        zr[f * 2] = 2 * v1 - zr[f * 2]; zr[f * 2 + 1] = 2 * v2 - zr[f * 2 + 1];
+        yr += v1 * k * forma[f];
+      }
+      const j = i0 + i;
+      const e = Math.min(1, s / 0.018) * (s > dur ? Math.max(0, 1 - (s - dur) / 0.1) ** 2 : 1) * vel * 2.2 * (1 - bombeia * (1 - duck[j >> 6]));
+      L[j] += yl * e;
+      R[j] += yr * e;
+      S[j] += (yl + yr) * 0.5 * e * manda;
+    }
+  }
+
+  /** Rolha de champanhe: um "pop" que sobe e um sopro de gás. */
+  rolha(t, { vel = 0.8, gas = 0.35 } = {}) {
+    const { sr, L, R, S } = this;
+    const i0 = Math.round(t * sr);
+    const n = Math.min(this.n - i0, Math.floor(0.11 * sr));
+    let ph = 0;
+    for (let i = 0; i < n; i++) {
+      const s = i / sr;
+      ph += (330 + 1500 * Math.min(1, s / 0.05) ** 1.6) / sr;
+      const v = Math.sin(TAU * ph) * Math.exp(-s / 0.022) * Math.min(1, i / 20) * vel;
+      L[i0 + i] += v;
+      R[i0 + i] += v;
+      S[i0 + i] += v * 0.3;
+    }
+    this.sopro(t, { vel: vel * 0.5, dur: 0.012, f: 1800, q: 0.8, modo: 'bp' });
+    if (gas) this.sopro(t + 0.03, { vel: gas, dur: 0.22, f: 6800, modo: 'hp', manda: 0.3, ataque: 0.02 });
+  }
+
+  /** Borbulhas: pinguinhos agudos espalhados entre t0 e t1, cada vez mais juntos. */
+  bolhas(t0, t1, { vel = 0.07, porSegundo = 14 } = {}) {
+    const { sr, L, R, S } = this;
+    for (let t = t0; t < t1;) {
+      const x = (t - t0) / (t1 - t0);
+      const f = 1100 + this.rnd() * 2600;
+      const pan = this.rnd() * 1.4 - 0.7;
+      const v = vel * (0.4 + this.rnd() * 0.6);
+      const i0 = Math.round(t * sr);
+      const n = Math.min(this.n - i0, Math.round(t1 * sr) - i0, Math.floor(0.05 * sr));
+      let ph = 0;
+      for (let i = 0; i < n; i++) {
+        const s = i / sr;
+        ph += (f * (1 + 7 * s)) / sr;
+        const y = Math.sin(TAU * ph) * Math.exp(-s / 0.011) * Math.min(1, i / 16) * v;
+        L[i0 + i] += y * (1 - pan);
+        R[i0 + i] += y * (1 + pan);
+        S[i0 + i] += y * 0.4;
+      }
+      t += (0.4 + this.rnd() * 1.2) / (porSegundo * (0.4 + 1.6 * x));
     }
   }
 

@@ -1,12 +1,16 @@
 import { CORES, MAR, faixas, prepararTela } from './calcadao.js';
+import { contexto, desenharAntes, desenharFesta, desenharFogos, desenharNaCrista, solta } from './cenas.js';
 import { falta, relogio } from './tempo.js';
-import { lembrar } from './guardar.js';
+import { lembrado, lembrar } from './guardar.js';
 
 const $ = (id) => document.getElementById(id);
 const ONDAS = ['Primeira onda', 'Segunda onda', 'Terceira onda', 'Quarta onda', 'Quinta onda', 'Sexta onda', 'Sétima onda, pula!'];
 const calmo = matchMedia('(prefers-reduced-motion: reduce)');
-export const tintaSobre = (cor) => (['#1457FF', '#E0162F', '#6B2AD6', MAR].includes(cor) ? '#FFFFFF' : MAR);
-const solta = (x) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
+/** Branco ou azul-marinho, o que tiver mais contraste com a cor. */
+export function tintaSobre(cor) {
+  const [r, g, b] = [1, 3, 5].map((i) => { const v = parseInt(cor.slice(i, i + 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.2 ? '#FFFFFF' : MAR;
+}
 
 /** Escreve dígitos em casas fixas, mexendo só no que mudou. */
 export function escreverDigitos(el, texto) {
@@ -27,6 +31,8 @@ export class Palco {
     this.el = $('palco');
     this.tela = $('palco-tela');
     this.aberto = false;
+    this.qualidade = lembrado('qualidade') ?? 1;
+    this.lentos = 0;
     $('sair').onclick = () => this.fechar();
     $('cheia').onclick = () => this.#cheia();
     $('palco-compartilhar').onclick = () => aoCompartilhar();
@@ -60,7 +66,7 @@ export class Palco {
     addEventListener('beforeunload', (e) => { if (this.aberto && !this.cena.ensaio && this.resta() > -600) e.preventDefault(); });
   }
 
-  /** cena: { nome, fundo, alvo, ano, utc, lugar, ensaio } */
+  /** cena: { nome, fundo, visual, bpm, alvo, ano, utc, lugar, ensaio } */
   abrir(cena) {
     this.cena = cena;
     this.tocador = null;
@@ -205,6 +211,19 @@ export class Palco {
     if ($('palco-relogio').textContent !== rel) $('palco-relogio').textContent = rel;
   }
 
+  /** Aparelho que não acompanha passa a desenhar menos coisas, e lembra disso na próxima vez. */
+  #medirRitmo() {
+    const agora = performance.now();
+    const dt = agora - (this.quadroEm ?? agora);
+    this.quadroEm = agora;
+    if (dt <= 0 || dt > 250) return;
+    this.lentos = Math.max(0, this.lentos + (dt > 26 ? 1 : -0.6));
+    if (this.lentos < 24 || this.qualidade <= 0.3) return;
+    this.lentos = 0;
+    this.qualidade = Math.max(0.3, this.qualidade - 0.25);
+    lembrar('qualidade', this.qualidade);
+  }
+
   #numero(r) {
     const el = $('palco-numero');
     const { cena } = this;
@@ -238,15 +257,33 @@ export class Palco {
   }
 
   #fundo(r) {
-    const { g, w, h } = prepararTela(this.tela);
+    this.#medirRitmo();
+    const { g, w, h } = prepararTela(this.tela, 1 + this.qualidade);
     const t = performance.now() / 1000;
     const { cena, cores, grave } = this;
     let topo = cena.fundo;
+    const tocando = this.tocador && r < this.tocador.antes;
+    const batida = (-r * cena.bpm) / 60;
+    const c = contexto({
+      g, w, h, t, r, cor: cena.fundo, q: this.qualidade,
+      b: calmo.matches ? batida * 0.12 : batida,
+      pulso: tocando && !calmo.matches ? Math.exp(-(((batida % 1) + 1) % 1) * 3.2) : 0,
+      grave: calmo.matches ? 0 : grave,
+      calma: calmo.matches ? 0.15 : 1,
+      forca: r > 60 ? 0.2 : 0.2 + (0.8 * (60 - r)) / 48,
+      abre: solta(-r / 0.5),
+    });
     if (r > 7) {
       g.fillStyle = cena.fundo;
       g.fillRect(0, 0, w, h);
       // No último minuto a maré sobe. Pouco antes da primeira onda, o mar recua.
       const recuo = solta((12 - r) / 2);
+      if (recuo < 1) {
+        g.save();
+        g.translate(0, h * 1.1 * recuo * recuo);
+        desenharAntes(c, cena.visual);
+        g.restore();
+      }
       const mare = solta((67 - r) / 60) * (1 - recuo) - recuo * 0.75;
       const amp = Math.min(h * 0.05, 34) * (0.55 + Math.max(0, mare) * 0.9 + (calmo.matches ? 0 : grave * 0.7));
       faixas(g, w, h, { topo: h * (0.81 - 0.09 * mare) + amp, amp, comp: Math.max(220, w / 5), fase: calmo.matches ? 0 : t * 0.9, grossura: Math.max(20, h * 0.042), cores: [MAR, '#FFFFFF'] });
@@ -259,15 +296,13 @@ export class Palco {
       g.fillStyle = k ? cores[k - 1] : cena.fundo;
       g.fillRect(0, 0, w, h);
       const y = (h + amp * 2) * (1 - sobe) - amp;
-      faixas(g, w, h, { topo: y - amp, amp, comp: Math.max(260, w / 3), fase: t * 5 + k, grossura: h * 3, cores: [cores[k]] });
+      const onda = { topo: y - amp, amp, comp: Math.max(260, w / 3), fase: t * 5 + k };
+      faixas(g, w, h, { ...onda, grossura: h * 3, cores: [cores[k]] });
+      if (sobe < 0.98) desenharNaCrista(c, cena.visual, { ...onda, cor: cores[(k + 1) % 7] });
       topo = sobe > 0.5 ? cores[k] : k ? cores[k - 1] : cena.fundo;
     } else {
-      const calma = calmo.matches ? 0.15 : 1;
-      const abre = solta(-r / 0.5);
-      faixas(g, w, h, {
-        topo: -h * 0.12, amp: (18 + 95 * grave * abre) * (0.4 + 0.6 * calma) * Math.min(1, h / 700),
-        comp: Math.max(280, w / 3.2), fase: t * 1.6 * calma, grossura: h / 9, deslize: t * 0.55 * calma, cores: CORES,
-      });
+      desenharFesta(c, cena.visual);
+      desenharFogos(c);
       const clarao = Math.max(0, 1 + r / 0.45);
       if (clarao) { g.fillStyle = `rgba(255,255,255,${clarao})`; g.fillRect(0, 0, w, h); }
     }

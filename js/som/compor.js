@@ -1,7 +1,7 @@
 import { Mesa } from './mesa.js';
 import { compasso, dropDe, fimDe, musicaPorId } from '../musicas.js';
-
-const QUATRO = [0, 4, 8, 12];
+import { QUATRO, casa, funk, quebrada } from './baterias.js';
+import { SEGUNDA_MARE } from './segunda-mare.js';
 
 // Cada partitura diz os acordes (um por compasso, em loop), os baixos, o tema de 4 compassos
 // [passo, nota, duração] e o que acontece em cada compasso da festa.
@@ -171,32 +171,9 @@ const PARTITURAS = {
       if (c.f(b) % 8 === 7) for (let s = 8; s < 16; s++) c.bumboExtra(b, s);
     },
   },
+
+  ...SEGUNDA_MARE,
 };
-
-/** Bateria de pista: palma no 2 e 4, prato aberto no contratempo. */
-function casa({ m, t, f }, b) {
-  for (const s of [4, 12]) m.palma(t(b, s), { vel: 0.62 });
-  for (const s of [2, 6, 10, 14]) m.sopro(t(b, s), { vel: 0.26, dur: 0.075, f: 8200, pan: 0.12 });
-  for (let s = 1; s < 16; s += 2) m.sopro(t(b, s), { vel: 0.07, dur: 0.02, f: 10000, pan: -0.25 });
-  if (f(b) >= 16) for (const s of QUATRO) m.sopro(t(b, s), { vel: 0.13, dur: 0.16, f: 6200, pan: 0.3 });
-}
-
-/** Tum, tcha-tcha, tum, tcha-tcha. */
-function funk({ m, t }, b, forca = 1) {
-  for (const [s, v] of [[3, 1], [6, 0.85], [11, 1], [14, 0.85]]) {
-    m.palma(t(b, s), { vel: 0.55 * v * forca, manda: 0.15, f: 1900 });
-    m.tambor(t(b, s), { f: s % 8 === 3 ? 290 : 230, dur: 0.09, vel: 0.5 * v * forca, pan: s % 8 === 3 ? -0.2 : 0.2 });
-  }
-  for (const [s, f] of [[5, 340], [9, 260], [13, 340], [15, 200]]) m.tambor(t(b, s), { f, dur: 0.05, vel: 0.2 * forca, pan: 0.35 });
-  for (let s = 0; s < 16; s += 2) m.sopro(t(b, s), { vel: 0.1 * forca, dur: 0.018, f: 9000, pan: -0.3 });
-}
-
-/** Batida quebrada de drum and bass, com notas fantasmas. */
-function quebrada({ m, t }, b, forca = 1) {
-  for (const s of [4, 12]) m.caixa(t(b, s), { vel: 0.95 * forca, tom: 205, dur: 0.08 });
-  for (const s of b % 2 ? [7, 9, 15] : [7, 14]) m.caixa(t(b, s), { vel: 0.2 * forca, tom: 230, dur: 0.035 });
-  for (let s = 0; s < 16; s += 2) m.sopro(t(b, s), { vel: (s % 4 === 2 ? 0.2 : 0.12) * forca, dur: s % 8 === 6 ? 0.07 : 0.025, f: 8800, pan: 0.2 });
-}
 
 function subir(c, part) {
   const { m, B, t, p, bar } = c;
@@ -206,6 +183,7 @@ function subir(c, part) {
   for (let b = 0; b < B; b++) {
     const x = b / B;
     m.serras(t(b), bar * 0.99, c.acorde(b), { vel: 0.17 + 0.12 * x, vozes: 5, desafina: 0.16, corte: 380 * 13 ** x, corteFim: 380 * 13 ** ((b + 1) / B), a: b % 2 ? 0.02 : 0.05, s: 1, r: 0.16, manda: 0.45, bombeia: 0.5 });
+    part.verso?.(c, b, x);
     if (b >= a / 2 && b < B - a / 2) c.tocar(b, (n, d, q) => m.dedo(q, n - (b < a ? 12 : 0), { vel: 0.17 + 0.08 * x, eco: 3 * p, corte: 700 + 1800 * x, abre: 2200 + 4000 * x }));
     if (b >= a && b < a * 3) {
       const forca = b < a * 2 ? 0.55 : 0.8;
@@ -214,7 +192,8 @@ function subir(c, part) {
         for (const s of [2, 6, 10, 14]) m.sopro(t(b, s), { vel: 0.14 * forca, dur: 0.05, f: 8500 });
         if (b >= a * 2) for (const s of [4, 12]) m.palma(t(b, s), { vel: 0.4 });
       }
-      for (const s of [0, 3, 6, 10, 12]) m.grave(t(b, s), 1.8 * p, c.grave(b), { vel: 0.28 * forca + 0.08, corte: 260, abre: 500 });
+      if (part.graveVerso) part.graveVerso(c, b, forca);
+      else for (const s of [0, 3, 6, 10, 12]) m.grave(t(b, s), 1.8 * p, c.grave(b), { vel: 0.28 * forca + 0.08, corte: 260, abre: 500 });
     }
   }
   // Último quarto: caixa acelerando, ruído subindo e o tema gaguejando.
@@ -237,6 +216,7 @@ function subir(c, part) {
   m.afinar(t(B - a / 2), fim, 30, 300);
   m.crescer(t0, fim, 2.6);
   m.silencio(fim - part.pausa * 4 * p, fim);
+  part.pausaCom?.(c, fim);
 }
 
 function festejar(c, part) {
