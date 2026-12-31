@@ -486,6 +486,46 @@ export class Mesa {
     }
   }
 
+  /**
+   * Sirene da subida: serras que escalam e são picotadas cada vez mais rápido, em 4, 2, 1 e meio passo.
+   * O tom sobe devagar no começo e dispara no fim, que é o que dá a sensação de aperto.
+   */
+  sirene(t0, t1, { midi = 60, oitavas = 2, vel = 0.2, passo = 0.12, corte = 700, corteFim = 9500 } = {}) {
+    const { sr, L, R, S } = this;
+    const i0 = Math.round(t0 * sr);
+    const n = Math.min(this.n, Math.round(t1 * sr)) - i0;
+    const vozes = [-0.16, 0, 0.16, 12.07].map((d) => ({ ph: this.rnd(), d, pan: d === 12.07 ? 0 : d * 4 }));
+    const k = 1 / 1.5;
+    const liso = 1 - Math.exp(-1 / (0.0018 * sr));
+    let l1 = 0; let l2 = 0; let r1 = 0; let r2 = 0; let g = 0; let a1 = 0; let porta = 0; let aberta = 1;
+    for (let i = 0; i < n; i++) {
+      const y = i / n;
+      if (i % PASSO === 0) {
+        g = Math.tan(Math.PI * Math.min(0.4, (corte * (corteFim / corte) ** y) / sr));
+        a1 = 1 / (1 + g * (g + k));
+        const cada = (y < 0.5 ? 4 : y < 0.75 ? 2 : y < 0.9 ? 1 : 0.5) * passo;
+        aberta = ((i / sr) / cada) % 1 < 0.58 ? 1 : 0;
+        for (const v of vozes) v.inc = hz(midi + v.d + oitavas * 12 * y ** 1.7) / sr;
+      }
+      porta += liso * (aberta - porta);
+      let xl = 0; let xr = 0;
+      for (const v of vozes) {
+        v.ph += v.inc; if (v.ph >= 1) v.ph -= 1;
+        const x = serra(v.ph, v.inc);
+        xl += x * (0.5 - v.pan * 0.5);
+        xr += x * (0.5 + v.pan * 0.5);
+      }
+      let v3 = xl - l2; let v1 = a1 * l1 + a1 * g * v3; let v2 = l2 + g * v1;
+      l1 = 2 * v1 - l1; l2 = 2 * v2 - l2; xl = v2;
+      v3 = xr - r2; v1 = a1 * r1 + a1 * g * v3; v2 = r2 + g * v1;
+      r1 = 2 * v1 - r1; r2 = 2 * v2 - r2; xr = v2;
+      const e = porta * vel * (0.25 + 0.75 * y);
+      L[i0 + i] += xl * e;
+      R[i0 + i] += xr * e;
+      S[i0 + i] += (xl + xr) * 0.5 * e * 0.35;
+    }
+  }
+
   /** Pancada do drop: grave que despenca e nuvem de prato. */
   impacto(t, { vel = 0.6 } = {}) {
     const { sr, L, R } = this;
@@ -618,7 +658,7 @@ export class Mesa {
   }
 
   /** Volume final: a subida fica um pouco abaixo do drop e o topo satura com maciez. */
-  master({ drop, antes = 0.78, forca = 1.02 }) {
+  master({ drop, antes = 0.64, forca = 1.02 }) {
     const { L, R, n, sr } = this;
     const iDrop = Math.round(drop * sr);
     let pico = 0;

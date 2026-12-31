@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { lerLink, minutos } from '../js/playlist.js';
-import { CLASSICOS } from '../js/classicos.js';
+import { CLASSICOS, classicoEm } from '../js/classicos.js';
 
 test('lê os formatos de link do YouTube', () => {
   const v = 'JRfuAukYTKg';
@@ -31,6 +31,17 @@ test('clássicos têm código válido e drop plausível', () => {
 test('as escolhidas para a virada abrem a lista, na ordem combinada', () => {
   assert.deepEqual(CLASSICOS.slice(0, 7).map((c) => c.nome), ['Innerbloom', 'Titanium', 'Time', 'The Nights', "Don't Stop Me Now", 'Shine On You Crazy Diamond', 'In the Air Tonight']);
   assert.ok(CLASSICOS.every((c, i) => (c.grupo === 'virada') === (i < 7)));
+});
+
+test('link antigo de um clássico corrigido abre no drop novo', () => {
+  const corrigidos = CLASSICOS.filter((c) => c.antes);
+  assert.ok(corrigidos.length);
+  for (const c of corrigidos) {
+    assert.ok(Math.abs(c.antes - c.drop) > 0.1, c.nome);
+    assert.equal(classicoEm(c.video, c.antes), c);
+    assert.equal(classicoEm(c.video, c.drop), c);
+    assert.equal(classicoEm(c.video, c.drop + 5), undefined);
+  }
 });
 
 test('o cache offline lista todos os módulos do site', () => {

@@ -1,6 +1,6 @@
 import { FUSOS, HoraCerta, falta, fusoPorId, relogio, virada } from './tempo.js';
 import { MUSICAS, dropDe, musicaPorId } from './musicas.js';
-import { CLASSICOS, GRUPOS } from './classicos.js';
+import { CLASSICOS, GRUPOS, classicoEm } from './classicos.js';
 import { AVISO_ANUNCIO, Som, TocadorAudio, TocadorYouTube } from './tocadores.js';
 import { CORES, MAR, faixas, prepararTela } from './calcadao.js';
 import { Palco, escreverDigitos, tintaSobre } from './palco.js';
@@ -45,7 +45,7 @@ function lerEndereco() {
   if (onda) estado.escolha = { tipo: 'onda', id: onda.id };
   else if (video && /^[\w-]{11}$/.test(video) && drop >= 0 && drop < 36000) {
     const nome = (q.get('nome') ?? '').slice(0, 80);
-    const c = CLASSICOS.find((x) => x.video === video && Math.abs(x.drop - drop) < 0.01);
+    const c = classicoEm(video, drop);
     estado.escolha = sua.daPlaylist(video, drop, nome) ?? (c ? doClassico(c) : { tipo: 'youtube', video, drop, nome: nome || 'Música do YouTube' });
   } else return false;
   return true;
@@ -442,12 +442,12 @@ estado.fuso = fusoPorId(lembrado('fuso') ?? 'brasilia');
 if (!lerEndereco() && salvo && (salvo.tipo !== 'onda' || musicaPorId(salvo.id))) {
   // A playlist pode ter mudado desde a última visita, até pelo próprio link que abriu a página.
   const item = salvo.item && sua.itens().find((i) => i.id === salvo.item);
-  if (!salvo.item) estado.escolha = salvo;
+  if (!salvo.item) { const c = classicoEm(salvo.video, salvo.drop); estado.escolha = c ? doClassico(c) : salvo; }
   else if (item && item.drop !== null) estado.escolha = { ...salvo, nome: item.nome, drop: item.drop };
 }
 $('fuso').value = estado.fuso.id;
 vestir();
-for (const [i, grupo] of [...document.querySelectorAll('.grupo')].entries()) grupo.open = i === 0 || !!grupo.querySelector('input:checked');
+for (const [i, grupo] of [...document.querySelectorAll('.grupo')].entries()) grupo.open = i < 2 || !!grupo.querySelector('input:checked');
 quadro();
 acertar();
 setInterval(() => { if (!palco.aberto && (hora.dormiu() || hora.margem === null)) acertar(); }, 20e3);

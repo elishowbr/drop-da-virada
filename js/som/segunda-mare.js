@@ -13,7 +13,7 @@ export const SEGUNDA_MARE = {
       [[0, 84, 3], [3, 83, 3], [6, 81, 2], [8, 79, 3], [11, 81, 2], [14, 83, 2]],
     ],
     bumboVerso: () => [0, 8],
-    bumboFesta: () => QUATRO, pausa: 1, duck: [0.55, 0.18],
+    bumboFesta: () => QUATRO, pausa: 2, aperto: 0.6, duck: [0.55, 0.18],
     batida: sambaReggae,
     festa(c, b) {
       const { m, t, p } = c;
@@ -42,7 +42,7 @@ export const SEGUNDA_MARE = {
       [[0, 74, 2], [2, 76, 2], [4, 77, 2], [6, 79, 2], [8, 83, 3], [11, 81, 1], [12, 79, 2], [14, 76, 2]],
     ],
     bumboVerso: () => [0, 6, 8, 14],
-    bumboFesta: (b) => ((b - 40) % 16 >= 8 ? QUATRO : [0, 6, 8, 14]), pausa: 3, duck: [0.55, 0.12],
+    bumboFesta: (b) => ((b - 40) % 16 >= 8 ? QUATRO : [0, 6, 8, 14]), pausa: 3, aperto: 0.6, duck: [0.55, 0.12],
     batida: piseiro,
     /** Três pulinhos no silêncio, e o quarto é o drop. */
     pausaCom({ m, p }, fim) {
@@ -76,7 +76,8 @@ export const SEGUNDA_MARE = {
       [[0, 80, 2], [2, 80, 2], [4, 82, 2], [6, 84, 4], [10, 87, 2], [12, 84, 4]],
       [[0, 82, 4], [4, 80, 4], [8, 75, 8]],
     ],
-    bumboFesta: () => QUATRO, pausa: 2, duck: [0.82, 0.24],
+    bumboFesta: () => QUATRO, pausa: 2, aperto: 1, impacto: 1, duck: [0.82, 0.24],
+    bumboSom: { f1: 46, f0: 320, dur: 0.4, queda: 0.03, sujeira: 5, clique: 0.6 }, master: { forca: 1.14 },
     verso({ m, t, B }, b) { if (b === B * 0.5) m.bolhas(t(b), t(B) - 0.8, { vel: 0.07 }); },
     /** A rolha salta um tempo antes; o drop é a espuma. */
     pausaCom({ m, p }, fim) { m.rolha(fim - 4 * p, { vel: 1, gas: 0 }); },
@@ -85,11 +86,13 @@ export const SEGUNDA_MARE = {
       casa(c, b);
       const f = c.f(b);
       if (f % 8 === 0) { m.rolha(t(b), { vel: 0.7 }); m.bolhas(t(b), t(b + 1), { vel: 0.08, porSegundo: 20 }); }
+      // Os oito primeiros compassos são só bumbo e um riff seco. A melodia abre depois, com a pista já pulando.
+      if (f < 8) { riff(c, b); return; }
       const ac = c.acorde(b);
       for (let s = 0; s < 16; s += 2) m.serras(t(b, s), p * 1.7, ac, { vel: s % 4 ? 0.36 : 0.24, vozes: 7, desafina: 0.2, corte: 4600, abre: 4200, fecha: 0.09, oitava: 0.6, manda: 0.26 });
       for (const s of [2, 6, 10, 14]) m.grave(t(b, s), p * 1.8, c.grave(b), { vel: 0.5, corte: 480, abre: 1100, sub: 0.8 });
       c.tocar(b, (n, d, q) => m.serras(q, d * 0.94, f >= 16 ? [n, n + 12] : [n], { vel: 0.4, vozes: 7, desafina: 0.17, corte: 8000, manda: 0.42, oitava: 0.6, desliza: 1, bombeia: 0.55 }));
-      if (f >= 8) for (let s = 0; s < 16; s++) m.dedo(t(b, s), ac[[0, 1, 2, 3, 2, 1][s % 6]] + 12, { vel: 0.12, corte: 2400, abre: 5000, bombeia: 0.8 });
+      for (let s = 0; s < 16; s++) m.dedo(t(b, s), ac[[0, 1, 2, 3, 2, 1][s % 6]] + 12, { vel: 0.12, corte: 2400, abre: 5000, bombeia: 0.8 });
       if (f >= 16) for (const s of [6, 14]) m.coro(t(b, s), p * 1.8, 65, { vel: 0.26 });
     },
   },
@@ -104,18 +107,18 @@ export const SEGUNDA_MARE = {
       [[0, 76, 2], [2, 76, 1], [3, 78, 3], [6, 76, 2], [8, 73, 2], [10, 71, 2], [12, 73, 4]],
     ],
     bumboVerso: (b) => (b % 2 ? [0, 8, 10] : [0, 8]),
-    bumboFesta: () => QUATRO, pausa: 2, duck: [0.72, 0.16],
-    bumboSom: { f1: 44, f0: 230, dur: 0.36, sujeira: 4, clique: 0.45 },
+    bumboFesta: () => QUATRO, pausa: 2, aperto: 1, impacto: 1, duck: [0.78, 0.16],
+    bumboSom: { f1: 44, f0: 250, dur: 0.38, sujeira: 6, clique: 0.55 }, master: { forca: 1.16 },
     batida: funk,
     verso({ m, t, p, B }, b) { if (b >= B / 2 && b < B * 0.75) for (const [s, n] of [[0, 66], [3, 69], [6, 66], [12, 61]]) m.sino(t(b, s), p * 2, n, { vel: 0.16, sujeira: 1.4 }); },
     festa(c, b) {
       const { m, t, p } = c;
       const f = c.f(b);
       funk(c, b, 0.95);
-      for (const [s, d, g] of [[0, 3, 5], [3, 3, 0], [6, 2, 0], [8, 3, 5], [11, 3, 0], [14, 2, -2]]) m.grave(t(b, s), d * p * 0.9, c.grave(b), { vel: 0.6, tipo: 'reese', corte: 340, abre: 900, fecha: 0.08, q: 1.5, sub: 1, sujeira: 4, desliza: g, bombeia: 0.7 });
+      for (const [s, d, g] of [[0, 3, 5], [3, 3, 0], [6, 2, 0], [8, 3, 5], [11, 3, 0], [14, 2, -2]]) m.grave(t(b, s), d * p * 0.9, c.grave(b), { vel: 0.74, tipo: 'reese', corte: 420, abre: 1500, fecha: 0.09, q: 1.7, sub: 1, sujeira: 6.5, desliza: g, bombeia: 0.7 });
       c.tocar(b, (n, d, q) => {
-        m.sino(q, d * 0.95, n, { vel: 0.5, pan: -0.12 });
-        m.sino(q, d * 0.95, n - 12, { vel: 0.26, pan: 0.2, sujeira: 3 });
+        m.sino(q, d * 0.95, n, { vel: 0.58, pan: -0.12, sujeira: 3.2 });
+        m.sino(q, d * 0.95, n - 12, { vel: 0.32, pan: 0.2, sujeira: 4 });
         if (f >= 16) m.serras(q, d * 0.8, [n - 12, n], { vel: 0.24, vozes: 5, desafina: 0.24, corte: 3800, manda: 0.25, bombeia: 0.5 });
       });
       if (f >= 8) m.serras(t(b), 15.5 * p, c.acorde(b), { vel: 0.17, vozes: 5, desafina: 0.2, corte: 1700, a: 0.04, manda: 0.4 });
@@ -134,7 +137,7 @@ export const SEGUNDA_MARE = {
       [[0, 77, 3], [3, 75, 3], [6, 72, 2], [8, 77, 3], [11, 80, 3], [14, 77, 2]],
       [[0, 79, 3], [3, 77, 3], [6, 74, 2], [8, 70, 4], [12, 74, 4]],
     ],
-    bumboFesta: () => QUATRO, pausa: 1, duck: [0.7, 0.2],
+    bumboFesta: () => QUATRO, pausa: 2, aperto: 0.6, duck: [0.7, 0.2],
     batida: afro,
     festa(c, b) {
       const { m, t, p } = c;
@@ -168,19 +171,21 @@ export const SEGUNDA_MARE = {
       [[0, 78, 2], [2, 78, 1], [3, 80, 2], [5, 78, 1], [6, 82, 2], [8, 78, 2], [10, 77, 1], [11, 78, 2], [14, 73, 2]],
       [[0, 75, 2], [2, 75, 1], [3, 77, 2], [5, 75, 1], [6, 79, 2], [8, 82, 2], [10, 79, 1], [11, 75, 2], [14, 74, 2]],
     ],
-    bumboFesta: () => QUATRO, pausa: 1, duck: [0.75, 0.09],
-    bumboSom: { f1: 50, f0: 260, dur: 0.22, queda: 0.024, sujeira: 2.4, clique: 0.6 },
+    bumboFesta: () => QUATRO, pausa: 2, aperto: 1, impacto: 1, duck: [0.8, 0.09],
+    bumboSom: { f1: 50, f0: 300, dur: 0.24, queda: 0.024, sujeira: 4, clique: 0.7 }, master: { forca: 1.14 },
     graveVerso(c, b, forca) { rolar(c, b, 0.55 * forca, 160, 500); },
     festa(c, b) {
       const { m, t, p } = c;
       const f = c.f(b);
       psy(c, b, 1);
       // Nos últimos oito compassos o baixo vira em três: a pista percebe antes de entender.
-      if (f >= 24) for (let k = 0; k < 12; k++) { if (k % 3) m.grave(t(b, (k * 4) / 3), p * 1.05, c.grave(b), { vel: 0.66, corte: 240, abre: 1900, fecha: 0.04, q: 1.8, sub: 0.9, sujeira: 2.2, bombeia: 0.4 }); }
-      else rolar(c, b, 0.66, 230, 1700);
+      if (f >= 24) for (let k = 0; k < 12; k++) { if (k % 3) m.grave(t(b, (k * 4) / 3), p * 1.05, c.grave(b), { vel: 0.78, corte: 280, abre: 2300, fecha: 0.04, q: 2, sub: 0.95, sujeira: 3.4, bombeia: 0.4 }); }
+      else rolar(c, b, 0.78, 280, 2200, 3.4);
       const r = c.grave(b) + 36;
       const acido = [0, 12, 0, 1, 0, 7, 0, 3, 0, 12, 10, 0, 7, 0, 3, 1];
       for (let s = 0; s < 16; s++) if (f >= 8 || s % 4 !== 1) m.grave(t(b, s), p * 0.7, r + acido[(s + (b % 2) * 5) % 16], { vel: 0.24, corte: 500 + 900 * (0.5 - 0.5 * Math.cos((f / 16) * Math.PI * 2)), abre: 4200, fecha: 0.045, q: 5, sub: 0.12, sujeira: 2.6, bombeia: 0.3, desliza: s % 3 ? 0 : -5 });
+      // Pancada de serras no um: marca o drop e a volta de cada frase.
+      if (f % 4 === 0) m.serras(t(b), p * 5, [r - 12, r, r + 7, r + 12], { vel: 0.5, vozes: 7, desafina: 0.24, corte: 1200, abre: 7000, fecha: 0.16, manda: 0.5, desliza: 3, bombeia: 0.2 });
       if (f >= 8) c.tocar(b, (n, d, q) => m.serras(q, d * 0.8, f >= 16 ? [n, n + 12] : [n], { vel: 0.36, vozes: 5, desafina: 0.15, corte: 6500, abre: 3000, q: 1.6, manda: 0.36, desliza: 2, bombeia: 0.35 }));
       if (f >= 16) m.serras(t(b), 15.6 * p, c.acorde(b).map((n) => n + 12), { vel: 0.18, vozes: 5, desafina: 0.2, corte: 3200, manda: 0.4 });
       if (f % 4 === 3) for (let k = 0; k < 6; k++) m.dedo(t(b, 12 + k * 0.66), 89 - k * 3, { vel: 0.14, corte: 3000, abre: 6000, manda: 0.6 });
@@ -197,7 +202,7 @@ export const SEGUNDA_MARE = {
       [[0, 83, 2], [2, 81, 1], [3, 79, 1], [4, 77, 2], [6, 74, 2], [8, 71, 1], [9, 72, 1], [10, 74, 1], [11, 77, 1], [12, 79, 4]],
     ],
     bumboVerso: () => [0, 8],
-    bumboFesta: () => QUATRO, pausa: 1, duck: [0.62, 0.15],
+    bumboFesta: () => QUATRO, pausa: 2, aperto: 0.6, duck: [0.62, 0.15],
     batida: frevo,
     pausaCom({ m, p }, fim) { m.apito(fim - 4 * p, 3 * p * 0.55, { vel: 0.16 }); },
     festa(c, b) {
@@ -222,6 +227,19 @@ export const SEGUNDA_MARE = {
 };
 
 /** Baixo de psytrance: três notas entre um bumbo e outro, sem parar. */
-function rolar({ m, t, p, grave }, b, vel, corte, abre) {
-  for (let s = 0; s < 16; s++) if (s % 4) m.grave(t(b, s), p * 0.78, grave(b), { vel, corte, abre, fecha: 0.038, q: 1.8, sub: 0.9, sujeira: 2.2, bombeia: 0.35 });
+function rolar({ m, t, p, grave }, b, vel, corte, abre, sujeira = 2.2) {
+  for (let s = 0; s < 16; s++) if (s % 4) m.grave(t(b, s), p * 0.78, grave(b), { vel, corte, abre, fecha: 0.038, q: 1.8, sub: 0.9, sujeira, bombeia: 0.35 });
+}
+
+/** Riff de festival: uma nota só, seca e rasgada, em 3+3+3+3+2+2, com o grave colado nela. */
+function riff({ m, t, p, f }, b) {
+  const nota = [41, 41, 44, 39][b % 4];
+  const linha = b % 2
+    ? [[0, 0, 2], [3, 0, 2], [6, 0, 2], [8, 12, 1], [9, 0, 2], [12, 3, 2], [14, -2, 2]]
+    : [[0, 0, 2], [3, 0, 2], [6, 0, 2], [9, 0, 2], [12, 7, 2], [14, 3, 2]];
+  for (const [s, i, d] of linha) {
+    m.serras(t(b, s), d * p * 0.8, [nota + 24 + i, nota + 36 + i], { vel: 0.62, vozes: 3, desafina: 0.09, corte: 1500, abre: 7500, fecha: 0.06, q: 2.4, quadrada: true, d: 0.07, s: 0.5, r: 0.03, manda: 0.2, desliza: 4, bombeia: 0.35 });
+    m.grave(t(b, s), d * p * 0.85, nota - 12 + i, { vel: 0.6, tipo: 'reese', corte: 500, abre: 1800, fecha: 0.06, q: 1.6, sub: 1, sujeira: 5, bombeia: 0.75 });
+  }
+  if (f(b) >= 4) for (const s of [4, 12]) m.coro(t(b, s), p * 1.8, 65, { vel: 0.3 });
 }

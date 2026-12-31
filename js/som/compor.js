@@ -15,7 +15,7 @@ const PARTITURAS = {
       [[0, 81, 3], [3, 84, 3], [6, 81, 2], [8, 79, 4], [12, 77, 4]],
       [[0, 79, 3], [3, 79, 3], [6, 76, 2], [8, 79, 8]],
     ],
-    bumboFesta: () => QUATRO, pausa: 1, duck: [0.8, 0.26],
+    bumboFesta: () => QUATRO, pausa: 2, duck: [0.8, 0.26],
     festa(c, b) {
       const { m, t, p } = c;
       casa(c, b);
@@ -88,7 +88,7 @@ const PARTITURAS = {
       [[0, 79, 4], [4, 81, 2], [6, 83, 4], [12, 79, 4]],
       [[0, 81, 6], [6, 84, 2], [8, 88, 8]],
     ],
-    bumboFesta: () => QUATRO, pausa: 1, duck: [0.7, 0.2],
+    bumboFesta: () => QUATRO, pausa: 2, duck: [0.7, 0.2],
     festa(c, b) {
       const { m, t, p } = c;
       casa(c, b);
@@ -139,7 +139,7 @@ const PARTITURAS = {
       [[0, 76, 6], [6, 78, 2], [8, 81, 6], [14, 83, 2]],
       [[0, 80, 10], [10, 76, 6]],
     ],
-    bumboFesta: () => QUATRO, pausa: 1, duck: [0.8, 0.2],
+    bumboFesta: () => QUATRO, pausa: 2, duck: [0.8, 0.2],
     festa(c, b) {
       const { m, t, p } = c;
       casa(c, b);
@@ -175,6 +175,64 @@ const PARTITURAS = {
   ...SEGUNDA_MARE,
 };
 
+/** Último quarto da subida: caixa acelerando, ruído subindo e o tema gaguejando. */
+function acelerar(c) {
+  const { m, B, t } = c;
+  const a = B / 4;
+  const t0 = t(a * 3);
+  const fim = t(B);
+  m.sopro(t0, { vel: 0.3, dur: 0.6, f: 6000, manda: 0.6 });
+  m.subida(t0, fim, { vel: 0.5, tom: c.grave(0) + 24, oitavas: 2 });
+  for (let b = a * 3; b < B; b++) {
+    const y = (b - a * 3) / a;
+    const salto = y < 0.5 ? 4 : y < 0.75 ? 2 : 1;
+    for (let s = 0; s < 16; s += b === B - 1 && s >= 8 ? 0.5 : salto) {
+      const v = 0.2 + 0.45 * ((b - a * 3) * 16 + s) / (a * 16);
+      m.caixa(t(b, s), { vel: v, tom: 180 + 140 * y, dur: 0.05, manda: 0.3 });
+    }
+    if (y >= 0.5) {
+      const n = c.acorde(b)[3];
+      for (let s = 0; s < 16; s += y < 0.75 ? 2 : 1) m.dedo(t(b, s), n + (y >= 0.75 ? 12 : 0), { vel: 0.12 + 0.12 * y, corte: 2000 + 3000 * y, abre: 5000 });
+    }
+  }
+  m.afinar(t(B - a / 2), fim, 30, 300);
+  m.crescer(t0, fim, 1.6);
+}
+
+/**
+ * Último quarto com mais aperto: caixa e bumbo dobram até virar rufo, a sirene escala picotada,
+ * a galera grita nos tempos e o grave some inteiro antes do silêncio. forca vai de 0 a 1.
+ */
+function apertar(c, forca) {
+  const { m, B, t, p } = c;
+  const a = B / 4;
+  const t0 = t(a * 3);
+  const fim = t(B);
+  const meio = t(B - a / 2);
+  m.sopro(t0, { vel: 0.3, dur: 0.6, f: 6000, manda: 0.6 });
+  m.sopro(meio, { vel: 0.34, dur: 0.5, f: 6600, manda: 0.6 });
+  m.subida(t0, fim, { vel: 0.5, tom: c.grave(0) + 24, oitavas: 2 });
+  m.subida(meio, fim, { vel: 0.3 * forca, tom: c.grave(0) + 36, oitavas: 2 });
+  m.sirene(t0, fim, { midi: c.grave(0) + 24, oitavas: 2, vel: 0.2 + 0.16 * forca, passo: p });
+  for (let b = a * 3; b < B; b++) {
+    const y = (b - a * 3) / a;
+    const ultimo = b === B - 1;
+    const salto = y < 0.5 ? 4 : y < 0.75 ? 2 : 1;
+    for (let s = 0; s < 16; s += ultimo ? 0.5 : salto) {
+      const z = ((b - a * 3) * 16 + s) / (a * 16);
+      const forte = s % 4 === 0 ? 1 : 0.8;
+      m.caixa(t(b, s), { vel: (0.2 + 0.5 * z) * forte, tom: 175 * 2 ** (1.25 * z), dur: 0.05, manda: 0.3 });
+    }
+    // O bumbo dobra junto e vai ficando fino: some do peito antes de sumir do ouvido.
+    for (let s = 0; s < 16; s += y < 0.5 ? 4 : y < 0.75 ? 2 : 1) m.bumbo(t(b, s), { vel: 0.42 * forca * (1 - 0.35 * y), f1: 50 + 60 * y, dur: 0.12, clique: 0.5, sujeira: 2.4 });
+    const n = c.acorde(b)[3];
+    if (y >= 0.5) for (let s = 0; s < 16; s += y < 0.75 ? 2 : 1) m.dedo(t(b, s), n + (y >= 0.75 ? 12 : 0) + (ultimo && s >= 8 ? 5 : 0), { vel: 0.12 + 0.12 * y, corte: 2000 + 3000 * y, abre: 5000 });
+    if (y >= 0.5) for (const s of ultimo ? [0, 4, 8, 12] : [4, 12]) m.coro(t(b, s), p * 1.6, c.acorde(b)[0] + 12, { vel: 0.12 + 0.2 * y * forca });
+  }
+  m.afinar(meio, fim, 30, 300 + 420 * forca);
+  m.crescer(t0, fim, 1.6);
+}
+
 function subir(c, part) {
   const { m, B, t, p, bar } = c;
   const a = B / 4; // quatro atos
@@ -196,32 +254,16 @@ function subir(c, part) {
       else for (const s of [0, 3, 6, 10, 12]) m.grave(t(b, s), 1.8 * p, c.grave(b), { vel: 0.28 * forca + 0.08, corte: 260, abre: 500 });
     }
   }
-  // Último quarto: caixa acelerando, ruído subindo e o tema gaguejando.
-  const t0 = t(a * 3);
+  if (part.aperto) apertar(c, part.aperto);
+  else acelerar(c);
   const fim = t(B);
-  m.sopro(t0, { vel: 0.3, dur: 0.6, f: 6000, manda: 0.6 });
-  m.subida(t0, fim, { vel: 0.5, tom: c.grave(0) + 24, oitavas: 2 });
-  for (let b = a * 3; b < B; b++) {
-    const y = (b - a * 3) / a;
-    const salto = y < 0.5 ? 4 : y < 0.75 ? 2 : 1;
-    for (let s = 0; s < 16; s += b === B - 1 && s >= 8 ? 0.5 : salto) {
-      const v = 0.2 + 0.45 * ((b - a * 3) * 16 + s) / (a * 16);
-      m.caixa(t(b, s), { vel: v, tom: 180 + 140 * y, dur: 0.05, manda: 0.3 });
-    }
-    if (y >= 0.5) {
-      const n = c.acorde(b)[3];
-      for (let s = 0; s < 16; s += y < 0.75 ? 2 : 1) m.dedo(t(b, s), n + (y >= 0.75 ? 12 : 0), { vel: 0.12 + 0.12 * y, corte: 2000 + 3000 * y, abre: 5000 });
-    }
-  }
-  m.afinar(t(B - a / 2), fim, 30, 300);
-  m.crescer(t0, fim, 2.6);
   m.silencio(fim - part.pausa * 4 * p, fim);
   part.pausaCom?.(c, fim);
 }
 
 function festejar(c, part) {
   const { m, B, D, t, p } = c;
-  m.impacto(t(B), { vel: 0.7 });
+  m.impacto(t(B), { vel: part.impacto ?? 0.7 });
   for (let k = 8; k < D; k += 8) m.sopro(t(B + k), { vel: 0.4, dur: 0.6, f: 5600, manda: 0.6, pan: k % 16 ? 0.2 : -0.2 });
   for (let b = B; b < B + D; b++) {
     part.festa(c, b);
@@ -262,6 +304,6 @@ export function compor(id, sr = 44100) {
   for (const [q, v] of bumbos) m.bumbo(q, { ...part.bumboSom, vel: v * 0.92 });
   m.reverb(0.42);
   m.clarear();
-  m.master({ drop: dropDe(musica) });
+  m.master({ drop: dropDe(musica), ...part.master });
   return { esquerda: m.L, direita: m.R, drop: dropDe(musica), fim: fimDe(musica) };
 }
