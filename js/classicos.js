@@ -1,12 +1,12 @@
 // Clássicos tocados pelo player do YouTube.
 // O critério: a subida aperta, a música prende a respiração e o drop explode. Refrão de cantar junto, sem subida, fica de fora.
 // drop: segundo do vídeo em que a música volta com tudo, medido pela energia do áudio (erro de uns 0,05 s).
-// antes: drop que o site já usou; links antigos com ele passam a abrir no ponto certo.
+// antes: drop que o site já usou, ou a lista deles; links antigos passam a abrir no ponto certo.
 // grupo: em que parte da lista aparece. visual: cena de js/cenas.js que toca no fundo do palco.
 export const GRUPOS = { virada: 'Para a virada', adrenalina: 'Drop de adrenalina', pista: 'Para a pista', brasil: 'Do Brasil' };
 
 export const CLASSICOS = [
-  { video: 'Tx9zMFodNtA', nome: 'Innerbloom', artista: 'RÜFÜS DU SOL', drop: 220.51, bpm: 122, grupo: 'virada', visual: 'rosa' },
+  { video: 'Tx9zMFodNtA', nome: 'Innerbloom', artista: 'RÜFÜS DU SOL, na entrada dos metais', drop: 346.38, antes: 220.51, bpm: 122, grupo: 'virada', visual: 'rosa' },
   { video: 'JRfuAukYTKg', nome: 'Titanium', artista: 'David Guetta e Sia', drop: 76.36, bpm: 126, grupo: 'virada', visual: 'cristal' },
   { video: 'Qr0-7Ds79zo', nome: 'Time', artista: 'Pink Floyd, na entrada da banda', drop: 137.92, bpm: 131, grupo: 'virada', visual: 'disco' },
   { video: 'UtF6Jej8yb4', nome: 'The Nights', artista: 'Avicii', drop: 73.58, bpm: 126, grupo: 'virada', visual: 'raios' },
@@ -40,11 +40,11 @@ export const CLASSICOS = [
   { video: 'y8trd3gjJt0', nome: 'Pepas', artista: 'Farruko', drop: 66.82, bpm: 130, grupo: 'pista', visual: 'confete' },
   { video: 'u31thuMehjM', nome: 'Losing It', artista: 'Fisher', drop: 123.05, bpm: 125, grupo: 'pista', visual: 'globo' },
   { video: 'iRA82xLsb_w', nome: 'Opus', artista: 'Eric Prydz', drop: 342.36, bpm: 126, grupo: 'pista', visual: 'branca' },
-  { video: 'y6120QOlsfU', nome: 'Sandstorm', artista: 'Darude', drop: 150.71, antes: 94.3, bpm: 136, grupo: 'pista', visual: 'cristal' },
+  { video: 'y6120QOlsfU', nome: 'Sandstorm', artista: 'Darude', drop: 30.85, antes: [94.3, 150.71], bpm: 136, grupo: 'pista', visual: 'cristal' },
   { video: 'IcrbM1l_BoI', nome: 'Wake Me Up', artista: 'Avicii', drop: 93.26, bpm: 124, grupo: 'pista', visual: 'raios' },
   { video: 'FGBhQbmPwH8', nome: 'One More Time', artista: 'Daft Punk', drop: 94.86, bpm: 123, grupo: 'pista', visual: 'disco' },
   { video: 'KlJAiwwGHMg', nome: 'Bazaar', artista: 'KSHMR e Marnik', drop: 166.83, bpm: 128, grupo: 'pista', visual: 'fitas' },
-  { video: 'YJVmu6yttiw', nome: 'Bangarang', artista: 'Skrillex e Sirah', drop: 149.47, bpm: 110, grupo: 'pista', visual: 'raios' },
+  { video: 'YJVmu6yttiw', nome: 'Bangarang', artista: 'Skrillex e Sirah', drop: 27.26, antes: 149.47, bpm: 110, grupo: 'pista', visual: 'raios' },
   { video: 'ebXbLfLACGM', nome: 'Summer', artista: 'Calvin Harris', drop: 61.21, bpm: 128, grupo: 'pista', visual: 'viagem' },
   { video: 'kOkQ4T5WO9E', nome: 'This Is What You Came For', artista: 'Calvin Harris e Rihanna', drop: 62.92, bpm: 124, grupo: 'pista', visual: 'globo' },
   { video: 'L8tb7ffIsyg', nome: 'Kernkraft 400', artista: 'Zombie Nation, na versão de estádio', drop: 75.18, bpm: 140, grupo: 'pista', visual: 'plateia' },
@@ -57,4 +57,4 @@ export const CLASSICOS = [
 ];
 
 /** O clássico tocado nesse ponto do vídeo, pelo drop de hoje ou por um que o site já usou. */
-export const classicoEm = (video, drop) => CLASSICOS.find((c) => c.video === video && [c.drop, c.antes].some((d) => Math.abs(d - drop) < 0.01));
+export const classicoEm = (video, drop) => CLASSICOS.find((c) => c.video === video && [c.drop, c.antes ?? []].flat().some((d) => Math.abs(d - drop) < 0.01));

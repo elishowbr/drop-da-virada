@@ -34,7 +34,7 @@ npm run dev    # http://localhost:4321
 npm test       # relógio, músicas, cenas, playlist e detector de drop
 ```
 
-Para adicionar um clássico, inclua o vídeo, o segundo do drop, o andamento, o grupo da lista e a cena em [`js/classicos.js`](js/classicos.js). Só entra música com subida, um instante de silêncio e um drop que explode. Se corrigir um drop já publicado, guarde o valor velho em `antes`: os links antigos passam a abrir no ponto novo.
+Para adicionar um clássico, inclua o vídeo, o segundo do drop, o andamento, o grupo da lista e a cena em [`js/classicos.js`](js/classicos.js). Só entra música com subida, um instante de silêncio e um drop que explode. Se corrigir um drop já publicado, guarde o valor velho em `antes` (ou uma lista, se já houver outro): os links antigos passam a abrir no ponto novo.
 
 ## Links que já abrem prontos
 

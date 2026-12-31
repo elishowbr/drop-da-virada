@@ -1,5 +1,5 @@
 // Rede primeiro, cache como reserva: quem já abriu o site consegue virar o ano mesmo se a internet cair.
-const CACHE = 'virada-4';
+const CACHE = 'virada-5';
 const BASE = [
   './', 'css/estilo.css', 'manifest.webmanifest', 'icones/icone.svg',
   'js/app.js', 'js/calcadao.js', 'js/cenas.js', 'js/classicos.js', 'js/convite.js', 'js/guardar.js', 'js/musicas.js', 'js/palco.js', 'js/playlist.js', 'js/sua.js', 'js/tempo.js', 'js/tocadores.js',

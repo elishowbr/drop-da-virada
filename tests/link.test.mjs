@@ -37,8 +37,10 @@ test('link antigo de um clássico corrigido abre no drop novo', () => {
   const corrigidos = CLASSICOS.filter((c) => c.antes);
   assert.ok(corrigidos.length);
   for (const c of corrigidos) {
-    assert.ok(Math.abs(c.antes - c.drop) > 0.1, c.nome);
-    assert.equal(classicoEm(c.video, c.antes), c);
+    for (const velho of [c.antes].flat()) {
+      assert.ok(Math.abs(velho - c.drop) > 0.1, c.nome);
+      assert.equal(classicoEm(c.video, velho), c);
+    }
     assert.equal(classicoEm(c.video, c.drop), c);
     assert.equal(classicoEm(c.video, c.drop + 5), undefined);
   }
