@@ -8,11 +8,11 @@ export const GRUPOS = { virada: 'Para a virada', adrenalina: 'Drop de adrenalina
 export const CLASSICOS = [
   { video: 'Tx9zMFodNtA', nome: 'Innerbloom', artista: 'RÜFÜS DU SOL, na entrada dos metais', drop: 346.38, antes: 220.51, bpm: 122, grupo: 'virada', visual: 'rosa' },
   { video: 'JRfuAukYTKg', nome: 'Titanium', artista: 'David Guetta e Sia', drop: 76.36, bpm: 126, grupo: 'virada', visual: 'cristal' },
-  { video: 'Qr0-7Ds79zo', nome: 'Time', artista: 'Pink Floyd, na entrada da banda', drop: 137.92, bpm: 131, grupo: 'virada', visual: 'disco' },
-  { video: 'UtF6Jej8yb4', nome: 'The Nights', artista: 'Avicii', drop: 73.58, bpm: 126, grupo: 'virada', visual: 'raios' },
+  { video: 'Qr0-7Ds79zo', nome: 'Time', artista: 'Pink Floyd, na entrada da banda', drop: 138.61, antes: 137.92, bpm: 131, grupo: 'virada', visual: 'disco' },
+  { video: 'UtF6Jej8yb4', nome: 'The Nights', artista: 'Avicii', drop: 74.3, antes: 73.58, bpm: 126, grupo: 'virada', visual: 'raios' },
   { video: 'HgzGwKwLmgM', nome: "Don't Stop Me Now", artista: 'Queen, na entrada da bateria', drop: 38.04, bpm: 156, grupo: 'virada', visual: 'confete' },
   { video: 'Tu7oq3VNgpY', nome: 'Shine On You Crazy Diamond', artista: 'Pink Floyd, na entrada da bateria', drop: 270.39, bpm: 71, grupo: 'virada', visual: 'cristal' },
-  { video: 'YkADj0TPrJA', nome: 'In the Air Tonight', artista: 'Phil Collins, na virada da bateria', drop: 197.31, bpm: 95, grupo: 'virada', visual: 'branca' },
+  { video: 'YkADj0TPrJA', nome: 'In the Air Tonight', artista: 'Phil Collins, na virada da bateria', drop: 196.53, antes: 197.31, bpm: 95, grupo: 'virada', visual: 'branca' },
 
   { video: 'gCYcHz2k5x0', nome: 'Animals', artista: 'Martin Garrix', drop: 90.74, bpm: 128, grupo: 'adrenalina', visual: 'plateia' },
   { video: 'irfSOiH1_Ns', nome: 'Epic', artista: 'Sandro Silva e Quintino', drop: 112.9, bpm: 128, grupo: 'adrenalina', visual: 'raios' },
