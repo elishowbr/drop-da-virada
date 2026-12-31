@@ -28,17 +28,33 @@
 <body>
 <div id="site">
   <header class="topo">
-    <a class="marca" href="./">Drop da Virada</a>
-    <label class="fuso">
-      <span class="so-leitor">Fuso horário da virada</span>
-      <select id="fuso"></select>
+    <a id="marca" class="marca" href="./">Drop da Virada</a>
+    <div class="fuso">
+      <select id="fuso" aria-label="Fuso horário da virada"></select>
       <span id="relogio" class="relogio"></span>
-    </label>
+    </div>
+    <button id="chamar" class="botao galera" type="button" aria-expanded="false" aria-controls="convite">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M13.5 4.5L21.5 11.5L13.5 18.5V14.5C8.5 14.5 5 16 2.5 19.5C3.5 13 7 9 13.5 8.5Z"/></svg>
+      Chamar a galera
+    </button>
+    <div id="convite" class="convite" role="dialog" aria-labelledby="t-convite" tabindex="-1" hidden>
+      <h2 id="t-convite">Chamar a galera</h2>
+      <p id="convite-frase"></p>
+      <ul id="convite-lista"></ul>
+      <p id="convite-nota" class="convite-nota"></p>
+      <label for="convite-link">Link do convite</label>
+      <input id="convite-link" type="text" readonly>
+      <div class="acoes">
+        <button id="convite-enviar" class="botao forte" type="button" hidden>Enviar</button>
+        <button id="convite-copiar" class="botao forte" type="button">Copiar link</button>
+        <button id="convite-fechar" class="botao" type="button">Fechar</button>
+      </div>
+    </div>
   </header>
 
   <main>
     <section class="abertura" aria-labelledby="titulo">
-      <h1 id="titulo">O drop bate à meia&#8288;-&#8288;noite em ponto</h1>
+      <h1 id="titulo" class="so-leitor">Drop da Virada</h1>
       <div id="contagem" class="contagem" role="timer"></div>
       <p id="plano" class="plano"></p>
       <div class="acoes">
@@ -49,9 +65,56 @@
     </section>
     <canvas id="calcadao" class="calcadao" aria-hidden="true"></canvas>
 
+    <section class="sua" aria-labelledby="t-sua">
+      <h2 id="t-sua">Traga a sua música</h2>
+      <p>Cole vários links e monte a sua playlist. Depois escolha qual música toca na virada e marque o ponto do drop.</p>
+      <div class="sua-entrada">
+        <form id="form-links">
+          <label for="links">Links do YouTube, um por linha</label>
+          <textarea id="links" rows="3" placeholder="https://youtu.be/..." autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+          <button class="botao forte" type="submit">Adicionar à playlist</button>
+        </form>
+        <div class="arquivo">
+          <label for="arquivo">Arquivos do seu aparelho</label>
+          <input id="arquivo" type="file" accept="audio/*,video/mp4" multiple>
+          <p>As músicas não saem do seu aparelho. O site procura o drop sozinho e você confere.</p>
+        </div>
+      </div>
+      <p id="sua-aviso" class="aviso" role="status"></p>
+      <div class="playlist-topo">
+        <h3>Sua playlist</h3>
+        <span id="playlist-total"></span>
+      </div>
+      <p id="playlist-vazia" class="playlist-vazia">Nenhuma música ainda. Cole um link acima para começar.</p>
+      <ul id="playlist" class="playlist"></ul>
+      <div id="marcador" class="marcador" hidden>
+        <div class="marcador-tela">
+          <div id="marcador-video" class="marcador-video" hidden></div>
+          <canvas id="marcador-onda" class="marcador-onda" tabindex="0" role="slider" aria-label="Ponto do drop" hidden></canvas>
+        </div>
+        <div>
+          <h3 id="marcador-nome"></h3>
+          <div class="marcador-tempo">
+            <output id="marcador-drop"></output>
+            <div class="acoes">
+              <button class="botao" type="button" data-passo="-0.1" aria-label="Adiantar o drop em um décimo de segundo">−0,1 s</button>
+              <button class="botao" type="button" data-passo="0.1" aria-label="Atrasar o drop em um décimo de segundo">+0,1 s</button>
+            </div>
+          </div>
+          <input id="marcador-trilho" class="marcador-trilho" type="range" min="0" max="1" step="0.1" value="0" aria-label="Ponto do drop" hidden>
+          <p id="marcador-frase"></p>
+          <div class="acoes">
+            <button id="marcar" class="botao" type="button">O drop é agora</button>
+            <button id="conferir" class="botao" type="button">Ouvir o ponto</button>
+            <button id="usar" class="botao forte" type="button">Usar na virada</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="ondas" aria-labelledby="t-ondas">
       <div class="ondas-texto">
-        <h2 id="t-ondas">Escolha sua onda</h2>
+        <h2 id="t-ondas">Ou escolha uma de nossas ondas</h2>
         <p>Manda a tradição pular sete ondas na virada. Aqui cada uma é uma música feita para esta noite, com a cor do que você quer para o ano.</p>
       </div>
       <ul id="mare-1" class="lista-ondas"></ul>
@@ -64,42 +127,8 @@
 
     <section class="classicos" aria-labelledby="t-classicos">
       <h2 id="t-classicos">Ou solte um clássico</h2>
-      <p>Tocam pelo YouTube, já com o ponto do drop marcado. Entre na contagem uns 5 minutos antes: o YouTube costuma passar anúncios. Se o vídeo não entrar a tempo, Sete Ondas solta o drop no lugar dele.</p>
+      <p>Tocam pelo YouTube, já com o ponto do drop marcado. Entre na contagem uns 10 minutos antes: o YouTube costuma passar anúncios. Se o vídeo não entrar a tempo, Sete Ondas solta o drop no lugar dele.</p>
       <div id="lista-classicos" class="lista-classicos"></div>
-    </section>
-
-    <section class="sua" aria-labelledby="t-sua">
-      <h2 id="t-sua">Ou traga a sua música</h2>
-      <div class="sua-entrada">
-        <form id="form-link">
-          <label for="link">Link do YouTube</label>
-          <div class="campo">
-            <input id="link" type="url" inputmode="url" placeholder="https://youtu.be/..." autocomplete="off" required>
-            <button class="botao forte" type="submit">Abrir</button>
-          </div>
-        </form>
-        <div class="arquivo">
-          <label for="arquivo">Arquivo do seu aparelho</label>
-          <input id="arquivo" type="file" accept="audio/*,video/mp4">
-          <p>A música não sai do seu aparelho. O site procura o drop sozinho e você confere.</p>
-        </div>
-      </div>
-      <p id="sua-aviso" class="aviso" role="status"></p>
-      <div id="marcador" class="marcador" hidden>
-        <h3 id="marcador-nome"></h3>
-        <div id="marcador-video" class="marcador-video" hidden></div>
-        <canvas id="marcador-onda" class="marcador-onda" tabindex="0" role="slider" aria-label="Ponto do drop" hidden></canvas>
-        <div class="marcador-tempo">
-          <output id="marcador-drop"></output>
-          <button class="botao" type="button" data-passo="-0.1" aria-label="Adiantar o drop em um décimo de segundo">−0,1 s</button>
-          <button class="botao" type="button" data-passo="0.1" aria-label="Atrasar o drop em um décimo de segundo">+0,1 s</button>
-        </div>
-        <div class="acoes">
-          <button id="marcar" class="botao" type="button">O drop é agora</button>
-          <button id="conferir" class="botao" type="button">Ouvir o ponto</button>
-          <button id="usar" class="botao forte" type="button">Usar na virada</button>
-        </div>
-      </div>
     </section>
 
     <section class="dicas" aria-labelledby="t-dicas">
@@ -115,7 +144,6 @@
 
   <footer class="rodape">
     <p>A hora vem de servidores sincronizados com o UTC. Brasília é UTC−3, sem horário de verão.</p>
-    <button id="compartilhar" class="botao" type="button">Chamar a galera</button>
   </footer>
 </div>
 
