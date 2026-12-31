@@ -294,7 +294,7 @@ function quadro() {
       if (v.passou !== estado.passou) planejar();
       const texto = v.passou ? String(v.ano) : `${dois(f.h)}:${dois(f.m)}:${dois(f.s)}`;
       escreverDigitos($('contagem'), texto);
-      $('titulo').textContent = v.passou ? 'Feliz ano novo!' : f.dias ? `Faltam ${f.dias} dias e` : 'O drop bate à meia-noite em ponto';
+      $('titulo').textContent = v.passou ? 'Feliz ano novo!' : f.dias ? `Faltam ${f.dias} dias e` : 'O drop bate à meia\u2060-\u2060noite em ponto';
       document.title = v.passou ? `Feliz ${v.ano}! Drop da Virada` : `${texto} para ${v.ano} | Drop da Virada`;
     }
     if (calcadaoVisivel) {

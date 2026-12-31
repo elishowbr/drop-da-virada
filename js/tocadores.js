@@ -259,7 +259,15 @@ export class TocadorYouTube {
     if (this.localDrop === null || !this.player?.getCurrentTime) return 0;
     const agora = performance.now();
     const certo = this.posicao();
-    if (certo < -0.02) return 0;
+    if (certo < -0.02) {
+      // Alguém tocou no vídeo para liberar o som: segura até a hora de entrar.
+      if (this.estado === 1) {
+        this.travado = false;
+        this.player.pauseVideo();
+        this.player.seekTo(0, true);
+      }
+      return 0;
+    }
     if (certo > (this.player.getDuration() || Infinity) - 0.5) return 0;
     if (!this.comecou) {
       this.comecou = agora;

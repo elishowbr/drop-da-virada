@@ -28,23 +28,37 @@ const bloco = (tipo, dados) => {
   return o;
 };
 
-for (const n of [180, 192, 512]) {
-  const linhas = Buffer.alloc(n * (n * 3 + 1));
-  for (let y = 0; y < n; y++) {
-    for (let x = 0; x < n; x++) {
+/** Pinta uma imagem com 9 amostras por pixel; cor(x, y) recebe pixels e devolve #rrggbb. */
+function gravar(nome, w, h, cor) {
+  const linhas = Buffer.alloc(h * (w * 3 + 1));
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
       const soma = [0, 0, 0];
-      for (let s = 0; s < 9; s++) {
-        const px = (x + ((s % 3) + 0.5) / 3) / n;
-        const py = (y + (Math.floor(s / 3) + 0.5) / 3) / n;
-        const k = Math.floor((py - topo - amp * curva(px)) / grossura);
-        rgb(k < 0 ? FUNDO : CORES[Math.min(k, CORES.length - 1)]).forEach((v, i) => { soma[i] += v; });
-      }
-      soma.forEach((v, i) => { linhas[y * (n * 3 + 1) + 1 + x * 3 + i] = Math.round(v / 9); });
+      for (let s = 0; s < 9; s++) rgb(cor(x + ((s % 3) + 0.5) / 3, y + (Math.floor(s / 3) + 0.5) / 3)).forEach((v, i) => { soma[i] += v; });
+      soma.forEach((v, i) => { linhas[y * (w * 3 + 1) + 1 + x * 3 + i] = Math.round(v / 9); });
     }
   }
   const cab = Buffer.alloc(13);
-  cab.writeUInt32BE(n, 0);
-  cab.writeUInt32BE(n, 4);
+  cab.writeUInt32BE(w, 0);
+  cab.writeUInt32BE(h, 4);
   cab.set([8, 2, 0, 0, 0], 8);
-  writeFileSync(`icones/icone-${n}.png`, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), bloco('IHDR', cab), bloco('IDAT', deflateSync(linhas, { level: 9 })), bloco('IEND', Buffer.alloc(0))]));
+  writeFileSync(`icones/${nome}.png`, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), bloco('IHDR', cab), bloco('IDAT', deflateSync(linhas, { level: 9 })), bloco('IEND', Buffer.alloc(0))]));
 }
+
+for (const n of [180, 192, 512]) {
+  gravar(`icone-${n}`, n, n, (x, y) => {
+    const k = Math.floor((y / n - topo - amp * curva(x / n)) / grossura);
+    return k < 0 ? FUNDO : CORES[Math.min(k, CORES.length - 1)];
+  });
+}
+
+// Capa do link: 00:00 sobre as sete ondas.
+const ONDAS = ['#04153A', '#FFFFFF', '#00A862', '#FFC91F', '#FF7DB8', '#E0162F', '#6B2AD6', '#FFFFFF'];
+const oval = (dx, dy, a, b) => Math.abs(dx / a) ** 4 + Math.abs(dy / b) ** 4 < 1;
+gravar('capa', 1200, 630, (x, y) => {
+  for (const cx of [187, 415, 785, 1013]) if (oval(x - cx, y - 200, 105, 145) && !oval(x - cx, y - 200, 26, 78)) return '#FFFFFF';
+  if (Math.abs(x - 600) < 42 && (Math.abs(y - 135) < 38 || Math.abs(y - 292) < 38)) return '#FFFFFF';
+  const a = (x / 400) * Math.PI * 2;
+  const k = Math.floor((y - 420 - 34 * Math.sin(a + 0.35 * Math.sin(a))) / 34);
+  return k < 0 ? FUNDO : ONDAS[Math.min(k, ONDAS.length - 1)];
+});

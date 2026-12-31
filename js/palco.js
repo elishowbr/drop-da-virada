@@ -108,6 +108,8 @@ export class Palco {
     this.aberto = false;
     clearInterval(this.ritmo);
     clearTimeout(this.sono);
+    clearTimeout(this.zero);
+    this.zero = null;
     this.tocador?.parar();
     this.tocador = null;
     this.trava?.release().catch(() => {});
@@ -123,6 +125,8 @@ export class Palco {
     if (!this.aberto) return;
     const r = this.resta();
     const agora = performance.now();
+    // Janela coberta recebe poucos quadros por segundo. A virada não pode esperar o próximo.
+    if (r > 0 && r < 1.3 && !this.zero) this.zero = setTimeout(() => { this.zero = null; if (this.aberto) this.pintar(); }, r * 1000 + 1);
     if (!this.cena.ensaio && r > 15 && (this.hora.dormiu() || agora - this.ultimaHora > (this.hora.margem === null ? 15e3 : 120e3))) {
       this.ultimaHora = agora;
       this.hora.sincronizar();
@@ -201,7 +205,9 @@ export class Palco {
     else if (f.total <= 60) texto = String(f.total);
     else if (f.total < 3600) texto = `${dois(f.m)}:${dois(f.s)}`;
     else texto = `${dois(f.h + f.dias * 24)}:${dois(f.m)}:${dois(f.s)}`;
+    if (el.dataset.texto !== texto) document.title = festa ? `Feliz ${cena.ano}!` : `${texto} para ${cena.ano}`;
     escreverDigitos(el, texto);
+    el.classList.toggle('minuto', !festa && f.total <= 60 && f.total > 10);
     let abre = 100;
     if (festa) abre = calmo.matches ? 110 : 84 + 56 * this.grave;
     else if (f.total <= 10) abre = calmo.matches ? 110 : 58 + 92 * solta(1 - (r - (f.total - 1)));
@@ -228,7 +234,7 @@ export class Palco {
       const recuo = solta((12 - r) / 2);
       const mare = solta((67 - r) / 60) * (1 - recuo) - recuo * 0.75;
       const amp = Math.min(h * 0.05, 34) * (0.55 + Math.max(0, mare) * 0.9 + (calmo.matches ? 0 : grave * 0.7));
-      faixas(g, w, h, { topo: h * (0.8 - 0.14 * mare) + amp, amp, comp: Math.max(220, w / 5), fase: calmo.matches ? 0 : t * 0.9, grossura: Math.max(20, h * 0.042), cores: [MAR, '#FFFFFF'] });
+      faixas(g, w, h, { topo: h * (0.81 - 0.09 * mare) + amp, amp, comp: Math.max(220, w / 5), fase: calmo.matches ? 0 : t * 0.9, grossura: Math.max(20, h * 0.042), cores: [MAR, '#FFFFFF'] });
     } else if (r > 0) {
       // Sete segundos, sete ondas: uma cor cobre a tela a cada segundo.
       const n = Math.ceil(r);
