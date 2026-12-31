@@ -173,6 +173,8 @@ export class TocadorAudio {
   }
 }
 
+export const AVISO_ANUNCIO = 'O YouTube está passando um anúncio. Toque em Pular quando aparecer.';
+
 let apiYouTube = null;
 export function carregarYouTube() {
   apiYouTube ??= new Promise((ok, falhou) => {
@@ -224,31 +226,72 @@ export class TocadorYouTube {
     this.ultimoSeek = -Infinity;
     this.estado = -1;
     this.travado = false;
+    this.pronto = false;
+    this.parouEm = null; // desde quando deveria estar tocando e não está
+    this.anuncio = false;
+    this.anuncioAte = 0;
+    this.ultimaPos = 0;
   }
 
   get antes() { return this.drop; }
 
   async preparar() {
-    this.player = await criarPlayer(this.lugar, this.video, {
+    const player = await criarPlayer(this.lugar, this.video, {
       aoMudar: (e) => { this.estado = e; },
-      aoFalhar: (e) => this.aoFalhar?.(e),
+      aoFalhar: (e) => { this.erro = e; this.aoFalhar?.(e); },
     });
-    // Toca mudo um instante: carrega o vídeo e libera o play automático de mais tarde.
-    this.player.mute();
-    this.player.playVideo();
-    const limite = performance.now() + 6000;
-    while (this.estado !== 1 && performance.now() < limite) await new Promise((r) => setTimeout(r, 100));
+    if (this.morto) { player.destroy(); return this; }
+    this.player = player;
+    // Toca mudo um instante: carrega o vídeo, deixa os anúncios passarem e libera o play automático de mais tarde.
+    player.mute();
+    player.playVideo();
+    let limite = performance.now() + 6000;
+    while (this.estado !== 1 && !this.erro && performance.now() < limite) {
+      await new Promise((r) => setTimeout(r, 100));
+      if (this.morto) return this;
+      if (this.#olharAnuncio()) limite = performance.now() + 6000;
+    }
+    if (this.erro) throw this.erro;
     this.travado = this.estado !== 1;
-    this.player.pauseVideo();
-    this.player.seekTo(0, true);
-    this.player.unMute();
-    this.player.setVolume(100);
+    player.pauseVideo();
+    player.seekTo(0, true);
+    player.unMute();
+    player.setVolume(100);
+    this.pronto = true;
     return this;
+  }
+
+  /** Durante um anúncio o player se diz "não iniciado", mas a posição anda. Pausar ali só adiaria o anúncio. */
+  #olharAnuncio() {
+    const agora = performance.now();
+    const pos = this.player.getCurrentTime() || 0;
+    if (this.estado !== -1) this.anuncioAte = 0;
+    else if (pos > this.ultimaPos && pos - this.ultimaPos < 3) this.anuncioAte = agora + 4000;
+    this.ultimaPos = pos;
+    const tem = agora < this.anuncioAte;
+    if (tem !== this.anuncio) {
+      this.anuncio = tem;
+      this.aoAnuncio?.(tem);
+    }
+    return tem;
+  }
+
+  get aviso() {
+    if (this.anuncio) return AVISO_ANUNCIO;
+    return this.travado ? 'Toque no vídeo para liberar o som.' : '';
+  }
+
+  /** Deveria estar tocando, ou pronto para tocar, e não está. */
+  emRisco() {
+    if (this.erro || !this.pronto) return true;
+    if (this.parouEm !== null) return performance.now() - this.parouEm > 2000;
+    return this.travado;
   }
 
   agendar(localDrop) {
     this.localDrop = localDrop;
     this.comecou = null;
+    this.parouEm = null;
     this.conferir();
   }
 
@@ -257,6 +300,7 @@ export class TocadorYouTube {
 
   conferir() {
     if (this.localDrop === null || !this.player?.getCurrentTime) return 0;
+    this.#olharAnuncio();
     const agora = performance.now();
     const certo = this.posicao();
     if (certo < -0.02) {
@@ -270,19 +314,22 @@ export class TocadorYouTube {
     }
     if (certo > (this.player.getDuration() || Infinity) - 0.5) return 0;
     if (!this.comecou) {
-      this.comecou = agora;
+      this.comecou = this.parouEm = agora;
+      if (this.anuncio) return 0;
       this.#pular(certo > 0.6 ? certo : 0);
       this.player.playVideo();
       return 0;
     }
     if (this.estado !== 1) {
-      if (agora - this.comecou > 2500) {
+      this.parouEm ??= agora;
+      if (agora - this.parouEm > 2500) {
         this.travado = true;
-        if (this.estado !== 3) this.player.playVideo();
+        if (this.estado !== 3 && !this.anuncio) this.player.playVideo();
       }
       return 0;
     }
     this.travado = false;
+    this.parouEm = null;
     if (agora - this.ultimoSeek < 1600) return 0;
     const erro = this.player.getCurrentTime() - certo;
     const falta = this.drop - certo;
@@ -310,6 +357,8 @@ export class TocadorYouTube {
   }
 
   parar() {
+    if (this.morto) return;
+    this.morto = true;
     this.localDrop = null;
     try { this.player?.stopVideo(); this.player?.destroy(); } catch { /* já saiu */ }
     this.lugar.replaceChildren();

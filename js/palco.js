@@ -64,6 +64,7 @@ export class Palco {
   abrir(cena) {
     this.cena = cena;
     this.tocador = null;
+    this.preparando = null;
     this.aberto = true;
     // O ensaio conta pelo relógio local, para um acerto de hora no meio não mexer nele.
     this.localFixo = cena.ensaio ? performance.now() + cena.ensaio * 1000 : null;
@@ -87,7 +88,7 @@ export class Palco {
   localAlvo() { return this.localFixo ?? this.hora.paraLocal(this.cena.alvo); }
   resta() { return (this.localAlvo() - performance.now()) / 1000; }
 
-  /** Reinicia o ensaio quando a música demorou a ficar pronta. */
+  /** O ensaio só começa a contar quando a música fica pronta. */
   recomecar() { if (this.cena.ensaio) this.localFixo = performance.now() + this.cena.ensaio * 1000; }
 
   tocar(tocador) {
@@ -103,6 +104,18 @@ export class Palco {
     return $('palco-video');
   }
 
+  /** O vídeo não entrou a tempo: outra música assume a contagem. */
+  trocar(nome, tocador) {
+    this.preparando?.parar();
+    this.preparando = null;
+    this.cena.nome = nome;
+    this.el.classList.remove('com-video');
+    $('palco-video').hidden = true;
+    this.avisar(`O vídeo não entrou a tempo. ${nome} solta o drop.`);
+    setTimeout(() => { if (this.tocador === tocador) this.avisar(''); }, 4000);
+    this.tocar(tocador);
+  }
+
   fechar() {
     if (!this.aberto) return;
     this.aberto = false;
@@ -110,8 +123,9 @@ export class Palco {
     clearTimeout(this.sono);
     clearTimeout(this.zero);
     this.zero = null;
+    this.preparando?.parar();
     this.tocador?.parar();
-    this.tocador = null;
+    this.tocador = this.preparando = null;
     this.trava?.release().catch(() => {});
     this.trava = null;
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -136,7 +150,7 @@ export class Palco {
     if ((r > 4 || r < -60) && Math.abs(alvo - this.tocador.localDrop) > 5) this.tocador.localDrop = alvo;
     if (this.tocador.player) {
       this.tocador.conferir();
-      this.#aviso(this.tocador.travado ? 'Toque no vídeo para liberar o som.' : '');
+      this.#aviso(this.tocador.aviso);
     } else if (this.som.ctx.state === 'running') {
       this.tocador.conferir();
       this.#aviso('');
@@ -180,6 +194,7 @@ export class Palco {
   }
 
   pintar() {
+    if (!this.tocador) this.recomecar();
     const r = this.resta();
     const { cena } = this;
     const nivel = this.tocador?.nivel() ?? { grave: 0, resto: 0 };

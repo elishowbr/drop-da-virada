@@ -14,7 +14,7 @@ Escolha a música e o drop bate exatamente à meia-noite do dia 31, no horário 
 | --- | --- | --- |
 | Sete ondas: faixas originais, sintetizadas no próprio aparelho | milissegundos | não, depois da primeira visita |
 | Arquivo do aparelho, com detecção automática do drop | milissegundos | não |
-| YouTube: clássicos ou qualquer link | cerca de 0,1 s; anúncios podem atrapalhar | sim |
+| YouTube: clássicos ou qualquer link | cerca de 0,1 s; o app espera os anúncios passarem e, se o vídeo não estiver tocando a 6 s do zero, Sete Ondas assume | sim |
 
 As sete faixas são código: [`js/som/compor.js`](js/som/compor.js) tem as partituras e [`js/som/mesa.js`](js/som/mesa.js), os sintetizadores. Nenhum áudio é hospedado aqui.
 

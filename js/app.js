@@ -1,7 +1,7 @@
 import { FUSOS, HoraCerta, falta, fusoPorId, relogio, virada } from './tempo.js';
 import { MUSICAS, dropDe, musicaPorId } from './musicas.js';
 import { CLASSICOS } from './classicos.js';
-import { Som, TocadorAudio, TocadorYouTube } from './tocadores.js';
+import { AVISO_ANUNCIO, Som, TocadorAudio, TocadorYouTube } from './tocadores.js';
 import { CORES, MAR, faixas, prepararTela } from './calcadao.js';
 import { Palco, escreverDigitos, tintaSobre } from './palco.js';
 import { abrirArquivo, minutos, montarSua } from './sua.js';
@@ -9,6 +9,7 @@ import { arquivoGuardado, lembrado, lembrar } from './guardar.js';
 
 const $ = (id) => document.getElementById(id);
 const ENSAIO = 20; // segundos
+const RESERVA = 'sete-ondas';
 const LARGURAS = { 'sete-ondas': 104, 'folha-de-louro': 78, lentilha: 122, 'rosa-no-mar': 92, roma: 150, 'doze-uvas': 112, 'roupa-branca': 84 };
 
 const hora = new HoraCerta();
@@ -197,9 +198,15 @@ async function entrar(ensaio) {
   try {
     let t;
     if (e.tipo === 'youtube') {
-      t = new TocadorYouTube(som, e.video, e.drop, palco.lugarDoVideo(), (erro) => { if (valendo()) palco.avisar(erro.message); });
+      som.ligar(); // aproveita o toque: a música reserva pode precisar do som mais tarde
+      t = new TocadorYouTube(som, e.video, e.drop, palco.lugarDoVideo(), (erro) => { if (valendo() && !t.morto) palco.avisar(erro.message); });
       t.bpm = e.bpm;
+      t.aoAnuncio = (tem) => { if (valendo()) palco.avisar(tem ? AVISO_ANUNCIO : 'Carregando o vídeo…'); };
+      palco.preparando = t;
+      if (!ensaio) vigiar(t, valendo);
       await t.preparar();
+      t.aoAnuncio = null;
+      if (t.morto) return;
     } else {
       await som.ligar();
       if (e.tipo === 'arquivo') {
@@ -216,8 +223,28 @@ async function entrar(ensaio) {
     palco.avisar('');
     palco.tocar(t);
   } catch (erro) {
-    if (valendo()) palco.avisar(erro.message || 'Não deu para preparar esta música. Saia e escolha outra.');
+    if (!valendo() || palco.tocador) return;
+    const reserva = e.tipo === 'youtube' && !ensaio ? ` Se continuar assim, ${musicaPorId(RESERVA).nome} solta o drop.` : '';
+    palco.avisar((erro.message || 'Não deu para preparar esta música. Saia e escolha outra.') + reserva);
   }
+}
+
+/** Anúncio, internet ou bloqueio podem segurar o vídeo. Se ele não estiver tocando no fim da contagem, a reserva assume. */
+function vigiar(t, valendo) {
+  const musica = musicaPorId(RESERVA);
+  som.faixa(musica).catch(() => {});
+  let chamada = false;
+  const ronda = setInterval(async () => {
+    const r = palco.resta();
+    if (!valendo() || t.morto || r <= 0.2) { clearInterval(ronda); return; }
+    if (chamada || r > 6 || !t.emRisco()) return;
+    chamada = true;
+    try {
+      const reserva = await TocadorAudio.daOnda(som, musica);
+      if (valendo() && !t.morto && t.emRisco()) palco.trocar(musica.nome, reserva);
+    } catch { /* fica com o vídeo */ }
+    chamada = false;
+  }, 200);
 }
 
 $('entrar').onclick = $('barra-entrar').onclick = () => entrar(false);
