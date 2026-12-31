@@ -1,0 +1,11 @@
+{
+  "name": "drop-da-virada",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Escolha a música e deixe o drop bater exatamente à meia-noite, no horário de Brasília.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "dev": "node tests/servidor.mjs"
+  }
+}

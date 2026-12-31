@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drop da Virada: a música vira o ano com você</title>
+<meta name="description" content="Escolha a música e o drop bate exatamente à meia-noite, no horário de Brasília ou no seu fuso.">
+<meta name="theme-color" content="#1457FF">
+<meta property="og:title" content="Drop da Virada">
+<meta property="og:description" content="Escolha a música. O drop bate à meia-noite em ponto.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&display=swap">
+<link rel="stylesheet" href="css/estilo.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div id="site">
+  <header class="topo">
+    <a class="marca" href="./">Drop da Virada</a>
+    <label class="fuso">
+      <span class="so-leitor">Fuso horário da virada</span>
+      <select id="fuso"></select>
+      <span id="relogio" class="relogio"></span>
+    </label>
+  </header>
+
+  <main>
+    <section class="abertura" aria-labelledby="titulo">
+      <h1 id="titulo">O drop bate à meia-noite em ponto</h1>
+      <div id="contagem" class="contagem" role="timer"></div>
+      <p id="plano" class="plano"></p>
+      <div class="acoes">
+        <button id="entrar" class="botao forte" type="button">Entrar na contagem</button>
+        <button id="ensaiar" class="botao" type="button">Ensaiar agora</button>
+      </div>
+      <p id="precisao" class="precisao"></p>
+    </section>
+    <canvas id="calcadao" class="calcadao" aria-hidden="true"></canvas>
+
+    <section class="ondas" aria-labelledby="t-ondas">
+      <div class="ondas-texto">
+        <h2 id="t-ondas">Escolha sua onda</h2>
+        <p>Manda a tradição pular sete ondas na virada. Aqui cada uma é uma música feita para esta noite, com a cor do que você quer para o ano.</p>
+      </div>
+      <ul id="lista-ondas" class="lista-ondas"></ul>
+    </section>
+
+    <section class="classicos" aria-labelledby="t-classicos">
+      <h2 id="t-classicos">Ou solte um clássico</h2>
+      <p>Tocam pelo YouTube, já com o ponto do drop marcado. Entre na contagem alguns minutos antes, por causa dos anúncios.</p>
+      <ul id="lista-classicos" class="lista-classicos"></ul>
+    </section>
+
+    <section class="sua" aria-labelledby="t-sua">
+      <h2 id="t-sua">Ou traga a sua música</h2>
+      <div class="sua-entrada">
+        <form id="form-link">
+          <label for="link">Link do YouTube</label>
+          <div class="campo">
+            <input id="link" type="url" inputmode="url" placeholder="https://youtu.be/..." autocomplete="off" required>
+            <button class="botao forte" type="submit">Abrir</button>
+          </div>
+        </form>
+        <div class="arquivo">
+          <label for="arquivo">Arquivo do seu aparelho</label>
+          <input id="arquivo" type="file" accept="audio/*,video/mp4">
+          <p>A música não sai do seu aparelho. O site procura o drop sozinho e você confere.</p>
+        </div>
+      </div>
+      <p id="sua-aviso" class="aviso" role="status"></p>
+      <div id="marcador" class="marcador" hidden>
+        <h3 id="marcador-nome"></h3>
+        <div id="marcador-video" class="marcador-video" hidden></div>
+        <canvas id="marcador-onda" class="marcador-onda" tabindex="0" role="slider" aria-label="Ponto do drop" hidden></canvas>
+        <div class="marcador-tempo">
+          <output id="marcador-drop"></output>
+          <button class="botao" type="button" data-passo="-0.1" aria-label="Adiantar o drop em um décimo de segundo">−0,1 s</button>
+          <button class="botao" type="button" data-passo="0.1" aria-label="Atrasar o drop em um décimo de segundo">+0,1 s</button>
+        </div>
+        <div class="acoes">
+          <button id="marcar" class="botao" type="button">O drop é agora</button>
+          <button id="conferir" class="botao" type="button">Ouvir o ponto</button>
+          <button id="usar" class="botao forte" type="button">Usar na virada</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="dicas" aria-labelledby="t-dicas">
+      <h2 id="t-dicas">Para não errar na hora</h2>
+      <dl>
+        <div><dt>Ensaie antes</dt><dd>O ensaio dura 20 segundos e passa por tudo: som, tela cheia e drop. Se funcionar no ensaio, funciona à meia-noite.</dd></div>
+        <div><dt>Acerte a caixa Bluetooth</dt><dd>Ela costuma atrasar de 0,1 a 0,3 segundo. Na contagem, abra “Ajustar som” e adiante a música até o drop bater junto com a tela.</dd></div>
+        <div><dt>Deixe a tela acesa</dt><dd>Entre na contagem com o celular na tomada e o site aberto. Se bloquear a tela, alguns aparelhos param o som.</dd></div>
+        <div><dt>Junte os celulares</dt><dd>Mande o link da sua música. Quem abrir segue a mesma hora certa, e o drop bate junto em todas as casas.</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>A hora vem de servidores sincronizados com o UTC. Brasília é UTC−3, sem horário de verão.</p>
+    <button id="compartilhar" class="botao" type="button">Chamar a galera</button>
+  </footer>
+</div>
+
+<div id="palco" class="palco" role="dialog" aria-modal="true" aria-label="Contagem da virada" hidden>
+  <canvas id="palco-tela" aria-hidden="true"></canvas>
+  <div class="palco-topo">
+    <button id="sair" class="botao" type="button">Sair</button>
+    <span id="palco-relogio" class="relogio"></span>
+  </div>
+  <div class="palco-centro">
+    <div id="palco-numero" class="palco-numero" role="timer"></div>
+    <p id="palco-legenda" class="palco-legenda" aria-live="polite"></p>
+    <div id="palco-video" class="palco-video" hidden></div>
+  </div>
+  <div class="palco-base">
+    <p id="palco-aviso" class="palco-aviso" role="status"></p>
+    <div id="painel-ajuste" class="ajuste" hidden>
+      <button class="botao" type="button" data-ajuste="-20" aria-label="Atrasar a música 20 milissegundos">−</button>
+      <output id="valor-ajuste"></output>
+      <button class="botao" type="button" data-ajuste="20" aria-label="Adiantar a música 20 milissegundos">+</button>
+    </div>
+    <div class="acoes">
+      <button id="ajustar" class="botao" type="button" aria-expanded="false" aria-controls="painel-ajuste">Ajustar som</button>
+      <button id="cheia" class="botao" type="button">Tela cheia</button>
+      <button id="palco-compartilhar" class="botao" type="button">Chamar a galera</button>
+    </div>
+  </div>
+</div>
+
+<div id="barra" class="barra" hidden>
+  <p id="barra-texto"></p>
+  <button id="barra-ensaiar" class="botao" type="button">Ensaiar</button>
+  <button id="barra-entrar" class="botao" type="button">Entrar na contagem</button>
+</div>
+
+<div id="recado" class="recado" role="status" hidden></div>
+</body>
+</html>
