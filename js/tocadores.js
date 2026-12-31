@@ -278,7 +278,8 @@ export class TocadorYouTube {
 
   get aviso() {
     if (this.anuncio) return AVISO_ANUNCIO;
-    return this.travado ? 'Toque no vídeo para liberar o som.' : '';
+    if (!this.travado) return '';
+    return this.estado === 3 ? 'O vídeo está demorando para carregar. Confira a internet.' : 'Toque no vídeo para liberar o som.';
   }
 
   /** Deveria estar tocando, ou pronto para tocar, e não está. */
