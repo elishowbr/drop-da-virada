@@ -1,12 +1,19 @@
 // Clássicos tocados pelo player do YouTube.
 // drop: segundo do vídeo em que a música volta com tudo, medido pela energia do áudio (erro de uns 0,05 s).
 // grupo: em que parte da lista aparece. visual: cena de js/cenas.js que toca no fundo do palco.
-export const GRUPOS = { pista: 'Para a pista', brasil: 'Do Brasil', coro: 'Para cantar junto' };
+export const GRUPOS = { virada: 'Para a virada', pista: 'Para a pista', brasil: 'Do Brasil', coro: 'Para cantar junto' };
 
 export const CLASSICOS = [
+  { video: 'Tx9zMFodNtA', nome: 'Innerbloom', artista: 'RÜFÜS DU SOL', drop: 220.51, bpm: 122, grupo: 'virada', visual: 'rosa' },
+  { video: 'JRfuAukYTKg', nome: 'Titanium', artista: 'David Guetta e Sia', drop: 76.36, bpm: 126, grupo: 'virada', visual: 'cristal' },
+  { video: 'Qr0-7Ds79zo', nome: 'Time', artista: 'Pink Floyd, na entrada da banda', drop: 137.92, bpm: 131, grupo: 'virada', visual: 'disco' },
+  { video: 'UtF6Jej8yb4', nome: 'The Nights', artista: 'Avicii', drop: 73.58, bpm: 126, grupo: 'virada', visual: 'raios' },
+  { video: 'HgzGwKwLmgM', nome: "Don't Stop Me Now", artista: 'Queen, na entrada da bateria', drop: 38.04, bpm: 156, grupo: 'virada', visual: 'confete' },
+  { video: 'Tu7oq3VNgpY', nome: 'Shine On You Crazy Diamond', artista: 'Pink Floyd, na entrada da bateria', drop: 270.39, bpm: 71, grupo: 'virada', visual: 'cristal' },
+  { video: 'YkADj0TPrJA', nome: 'In the Air Tonight', artista: 'Phil Collins, na virada da bateria', drop: 197.31, bpm: 95, grupo: 'virada', visual: 'branca' },
+
   { video: '_ovdm2yX4MA', nome: 'Levels', artista: 'Avicii', drop: 160.29, bpm: 126, grupo: 'pista', visual: 'raios' },
   { video: 'FGBhQbmPwH8', nome: 'One More Time', artista: 'Daft Punk', drop: 94.86, bpm: 123, grupo: 'pista', visual: 'disco' },
-  { video: 'JRfuAukYTKg', nome: 'Titanium', artista: 'David Guetta e Sia', drop: 76.36, bpm: 126, grupo: 'pista', visual: 'cristal' },
   { video: 'uSD4vsh1zDA', nome: 'I Gotta Feeling', artista: 'The Black Eyed Peas', drop: 91.05, bpm: 128, grupo: 'pista', visual: 'confete' },
   { video: 'ebXbLfLACGM', nome: 'Summer', artista: 'Calvin Harris', drop: 61.21, bpm: 128, grupo: 'pista', visual: 'viagem' },
   { video: '1y6smkh6c-0', nome: "Don't You Worry Child", artista: 'Swedish House Mafia e John Martin', drop: 95.93, bpm: 129, grupo: 'pista', visual: 'coracao' },
@@ -42,10 +49,8 @@ export const CLASSICOS = [
   { video: 'SwYN7mTi6HM', nome: 'Jump', artista: 'Van Halen', drop: 201.34, bpm: 129, grupo: 'coro', visual: 'chinelos' },
   { video: '3Uo0JAUWijM', nome: 'Happy New Year', artista: 'ABBA', drop: 59.34, bpm: 100, grupo: 'coro', visual: 'brinde' },
   { video: 'v2AC41dglnM', nome: 'Thunderstruck', artista: 'AC/DC', drop: 162.54, bpm: 134, grupo: 'coro', visual: 'raios' },
-  { video: 'HgzGwKwLmgM', nome: "Don't Stop Me Now", artista: 'Queen', drop: 34.11, bpm: 156, grupo: 'coro', visual: 'confete' },
   { video: '1k8craCGpgs', nome: "Don't Stop Believin'", artista: 'Journey', drop: 203.63, bpm: 119, grupo: 'coro', visual: 'plateia' },
   { video: 'dvgZkm1xWPE', nome: 'Viva La Vida', artista: 'Coldplay', drop: 181.62, bpm: 138, grupo: 'coro', visual: 'rosa' },
   { video: 'gGdGFtwCNBE', nome: 'Mr. Brightside', artista: 'The Killers', drop: 113.68, bpm: 148, grupo: 'coro', visual: 'raios' },
   { video: 'p3l7fgvrEKM', nome: 'Freed from Desire', artista: 'Gala', drop: 59.94, bpm: 129, grupo: 'coro', visual: 'disco' },
-  { video: 'YkADj0TPrJA', nome: 'In the Air Tonight', artista: 'Phil Collins, na virada da bateria', drop: 197.31, bpm: 95, grupo: 'coro', visual: 'branca' },
 ];

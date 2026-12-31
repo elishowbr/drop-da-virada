@@ -22,5 +22,7 @@ async function pedir(modo, fn) {
   } finally { db.close(); }
 }
 
-export const guardarArquivo = (dados) => pedir('readwrite', (s) => s.put(dados, 'atual')).catch(() => null);
-export const arquivoGuardado = () => pedir('readonly', (s) => s.get('atual')).catch(() => null);
+// 'atual' é onde ficava o arquivo único, antes da playlist. Quem já tinha escolhido um continua com ele.
+export const guardarArquivo = (id, dados) => pedir('readwrite', (s) => s.put(dados, id)).catch(() => null);
+export const arquivoGuardado = (id = 'atual') => pedir('readonly', (s) => s.get(id)).catch(() => null);
+export const apagarArquivo = (id) => pedir('readwrite', (s) => s.delete(id)).catch(() => null);

@@ -9,6 +9,12 @@ Escolha a música e o drop bate exatamente à meia-noite do dia 31, no horário 
 3. **Sete segundos, sete ondas.** No fim da contagem, uma cor cobre a tela a cada segundo, até o drop.
 4. **Cada música tem sua cena.** Depois do zero, a tela anima no compasso exato da faixa, com fogos: taças brindando em Champanhe, sombrinhas em Pé Direito, uma uva por batida em Doze Uvas. Os desenhos estão em [`js/cenas.js`](js/cenas.js).
 
+## A playlist
+
+Em "Traga a sua música" cabem até 50 músicas, de links do YouTube (um por linha) ou arquivos do aparelho. Cada uma guarda o próprio drop, e uma delas é escolhida para tocar na virada; as outras ficam de opção. A lista fica no aparelho.
+
+"Chamar a galera" leva a playlist, os drops e a música da virada no link. Arquivos não vão: se a música da virada for um arquivo, quem abrir o link ouve Sete Ondas. A lógica está em [`js/playlist.js`](js/playlist.js), e a tela, em [`js/sua.js`](js/sua.js) e [`js/convite.js`](js/convite.js).
+
 ## As músicas
 
 | Origem | Precisão | Precisa de internet na hora |
@@ -25,7 +31,7 @@ Não há dependências nem etapa de build.
 
 ```
 npm run dev    # http://localhost:4321
-npm test       # relógio, músicas, cenas e detector de drop
+npm test       # relógio, músicas, cenas, playlist e detector de drop
 ```
 
 Para adicionar um clássico, inclua o vídeo, o segundo do drop, o andamento, o grupo da lista e a cena em [`js/classicos.js`](js/classicos.js).
@@ -34,3 +40,4 @@ Para adicionar um clássico, inclua o vídeo, o segundo do drop, o andamento, o 
 
 - `?onda=lentilha&fuso=brasilia`
 - `?yt=CODIGO_DO_VIDEO&drop=76.1&nome=Minha%20música`
+- `?lista=CODIGO7636.CODIGO` junta músicas à playlist: o código do vídeo seguido do drop em centésimos de segundo, se já estiver marcado

@@ -1,10 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-
-globalThis.document = { getElementById: () => ({}), querySelectorAll: () => [] };
-const { lerLink, minutos } = await import('../js/sua.js');
-const { CLASSICOS } = await import('../js/classicos.js');
+import { lerLink, minutos } from '../js/playlist.js';
+import { CLASSICOS } from '../js/classicos.js';
 
 test('lê os formatos de link do YouTube', () => {
   const v = 'JRfuAukYTKg';
@@ -28,6 +26,11 @@ test('clássicos têm código válido e drop plausível', () => {
     assert.ok(c.drop > 5 && c.drop < 600 && c.nome && c.artista, c.nome);
   }
   assert.equal(new Set(CLASSICOS.map((c) => c.video)).size, CLASSICOS.length);
+});
+
+test('as escolhidas para a virada abrem a lista, na ordem combinada', () => {
+  assert.deepEqual(CLASSICOS.slice(0, 7).map((c) => c.nome), ['Innerbloom', 'Titanium', 'Time', 'The Nights', "Don't Stop Me Now", 'Shine On You Crazy Diamond', 'In the Air Tonight']);
+  assert.ok(CLASSICOS.every((c, i) => (c.grupo === 'virada') === (i < 7)));
 });
 
 test('o cache offline lista todos os módulos do site', () => {
