@@ -11,7 +11,7 @@ Escolha a música e o drop bate exatamente à meia-noite do dia 31, no horário 
 
 ## A playlist
 
-Em "Traga a sua música" cabem até 50 músicas, de links do YouTube (um por linha) ou arquivos do aparelho. Cada uma guarda o próprio drop, e uma delas é escolhida para tocar na virada; as outras ficam de opção. A lista fica no aparelho.
+Em "Ou traga a sua música" cabem até 50 músicas, de links do YouTube (um por linha) ou arquivos do aparelho. Cada uma guarda o próprio drop, e uma delas é escolhida para tocar na virada; as outras ficam de opção. A lista fica no aparelho.
 
 "Chamar a galera" leva a playlist, os drops e a música da virada no link. Arquivos não vão: se a música da virada for um arquivo, quem abrir o link ouve Sete Ondas. A lógica está em [`js/playlist.js`](js/playlist.js), e a tela, em [`js/sua.js`](js/sua.js) e [`js/convite.js`](js/convite.js).
 
